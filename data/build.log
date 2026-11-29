@@ -1,13 +1,20 @@
-[3s] NBA ok
-[10s] NFL ok
-fotmob xG: 56 de 62 equipos
+[8s] NBA ok
+[14s] NFL ok
+fotmob historial: 1 de 1 equipos con poco historial: MUN=Bayern München
+fotmob xG: 42 de 46 equipos
 fotmob partido a partido: 150 equipos con xG de sus últimos partidos
-[41s] Soccer ok
-[41s] gates SOC|dc, SOC|pshot, SOC|tt|O, NBA|3PM|under, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h, SOC|tot cambios: 
-[41s] calibración {"_n":6306,"NBA|prop|over":0.007,"NBA|prop|under":0.003,"NBA|game":-0.038,"NFL|prop|over":-0.037,"NFL|prop|under":-0.031,"NFL|game":0.002,"SOC|soc":-0.033,"SOC|1x2":0.022,"SOC|dc":0.011,"SOC|dc1h":0.009,"SOC|tt":0.018,"SOC|tc":-0.08,"SOC|psot":-0.046,"SOC|pshot":-0.08,"SOC|btts":-0.032,"SOC|cor":0.031,"SOC|tot":-0.014,"SOC|hc":0.049,"SOC|pgoal":-0.04}
-[41s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1137},"NFL":{"w":0.68,"raw":0.9,"n":250}}
-[41s] latest.json 639 KB NBA 4 games/47 props · NFL 11/172 · soccer 38
-[42s] candidatos guardados 2251
-[42s] grade 2026-11-28 ok
-[43s] bot.json ok
-[43s] done
+[38s] Soccer ok
+[39s] SGO NFL ok
+[39s] SGO NFL priced 78
+[39s] SGO UCL ok
+[39s] SGO UCL matched 0
+[40s] OddsAPI ok
+[40s] OddsAPI {"calls":7,"left":"254"}
+[40s] gates SOC|pshot, SOC|tot, SOC|dc, SOC|tt|O, NBA|3PM|under, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
+[40s] calibración {"_n":6767,"NBA|prop|over":0.009,"NBA|prop|under":0.004,"NBA|game":-0.038,"NFL|prop|over":-0.037,"NFL|prop|under":-0.031,"NFL|game":0.002,"SOC|soc":-0.033,"SOC|1x2":0.025,"SOC|dc":0.01,"SOC|dc1h":0.003,"SOC|tot":-0.003,"SOC|tt":0.016,"SOC|tc":-0.08,"SOC|psot":-0.04,"SOC|pshot":-0.08,"SOC|btts":-0.032,"SOC|cor":0.048,"SOC|hc":0.046,"SOC|pgoal":-0.04}
+[40s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1132},"NFL":{"w":0.68,"raw":0.9,"n":250}}
+[40s] latest.json 623 KB NBA 10 games/109 props · NFL 11/176 · soccer 24
+[40s] candidatos guardados 1166
+[40s] grade 2026-11-29 ok
+[41s] bot.json ok
+[41s] done
