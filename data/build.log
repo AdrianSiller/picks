@@ -1,20 +1,18 @@
 [8s] NBA ok
-[14s] NFL ok
+[12s] NFL ok
 fotmob historial: 1 de 1 equipos con poco historial: MUN=Bayern München
-fotmob xG: 42 de 46 equipos
+fotmob xG: 37 de 41 equipos
 fotmob partido a partido: 150 equipos con xG de sus últimos partidos
-[38s] Soccer ok
-[39s] SGO NFL ok
-[39s] SGO NFL priced 78
-[39s] SGO UCL ok
-[39s] SGO UCL matched 0
-[40s] OddsAPI ok
-[40s] OddsAPI {"calls":7,"left":"254"}
-[40s] gates SOC|pshot, SOC|tot, SOC|dc, SOC|tt|O, NBA|3PM|under, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
-[40s] calibración {"_n":6767,"NBA|prop|over":0.009,"NBA|prop|under":0.004,"NBA|game":-0.038,"NFL|prop|over":-0.037,"NFL|prop|under":-0.031,"NFL|game":0.002,"SOC|soc":-0.033,"SOC|1x2":0.025,"SOC|dc":0.01,"SOC|dc1h":0.003,"SOC|tot":-0.003,"SOC|tt":0.016,"SOC|tc":-0.08,"SOC|psot":-0.04,"SOC|pshot":-0.08,"SOC|btts":-0.032,"SOC|cor":0.048,"SOC|hc":0.046,"SOC|pgoal":-0.04}
-[40s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1132},"NFL":{"w":0.68,"raw":0.9,"n":250}}
-[40s] latest.json 623 KB NBA 10 games/109 props · NFL 11/176 · soccer 24
-[40s] candidatos guardados 1166
-[40s] grade 2026-11-29 ok
-[41s] bot.json ok
-[41s] done
+[34s] Soccer ok
+[36s] SGO NFL ok
+[36s] SGO NFL priced 30
+[36s] SGO UCL ok
+[36s] SGO UCL matched 0
+[36s] gates SOC|pshot, SOC|tot, SOC|dc, SOC|tt|O, NBA|3PM|under, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
+[36s] calibración {"_n":6767,"NBA|prop|over":0.009,"NBA|prop|under":0.004,"NBA|game":-0.038,"NFL|prop|over":-0.037,"NFL|prop|under":-0.031,"NFL|game":0.002,"SOC|soc":-0.033,"SOC|1x2":0.025,"SOC|dc":0.01,"SOC|dc1h":0.003,"SOC|tot":-0.003,"SOC|tt":0.016,"SOC|tc":-0.08,"SOC|psot":-0.04,"SOC|pshot":-0.08,"SOC|btts":-0.032,"SOC|cor":0.048,"SOC|hc":0.046,"SOC|pgoal":-0.04}
+[36s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1132},"NFL":{"w":0.68,"raw":0.9,"n":250}}
+[36s] latest.json 359 KB NBA 6 games/75 props · NFL 2/32 · soccer 21
+[36s] candidatos guardados 736
+[37s] grade 2026-11-29 ok
+[37s] bot.json ok
+[37s] done
