@@ -140,7 +140,7 @@ export async function buildNFL(now = new Date()) {
     const [o, s, pb] = await Promise.all([J(base + "?lang=en&region=us"), J(`${SITE}/summary?event=${e.id}`), J(base + "/100/propBets?lang=en&region=us&limit=1000")]);
     const gi = [];
     for (const t of (s && s.injuries) || []) for (const x of t.injuries || []) { gi.push([t.team.abbreviation, x.athlete.displayName, x.status]); inj[x.athlete.id] = x.status; }
-    games.push({id: e.id, date: e.date, venue: c.venue && c.venue.fullName, city: c.venue && c.venue.address && c.venue.address.city, home: tm(H), away: tm(A), lines: dkLines(o) || {}, inj: gi});
+    games.push({id: e.id, date: e.date, venue: c.venue && c.venue.fullName, city: c.venue && c.venue.address && c.venue.address.city, home: tm(H), away: tm(A), lines: dkLines(o) || {}, inj: gi, ew: e.weather ? {txt: e.weather.displayValue || "", t: e.weather.temperature ?? e.weather.highTemperature ?? null} : null});
     const seen = {};
     for (const it of (pb && pb.items) || []) { const nm = String((it.type && it.type.name) || "").replace(/\s*\(incl\. overtime\)/, ""), m = PTYPES[nm], aid = athleteId(it.athlete && it.athlete.$ref); if (!m || !aid) continue; (seen[aid + "|" + m] = seen[aid + "|" + m] || []).push(it); }
     for (const [k, arr] of Object.entries(seen)) { const [aid, m] = k.split("|"); const l = arr[0].current && arr[0].current.target && arr[0].current.target.value; if (l != null) props.push({g: e.id, aid, m, l: Number(l)}); }
@@ -156,7 +156,9 @@ export async function buildNFL(now = new Date()) {
     const f = await J(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,snowfall&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=UTC&forecast_days=8`);
     const hrs = f && f.hourly && f.hourly.time; if (!hrs) return;
     const k = hrs.indexOf(g.date.slice(0, 13) + ":00"); if (k < 0) return;
-    g.wx = {temp: Math.round(f.hourly.temperature_2m[k]), wind: Math.round(f.hourly.wind_speed_10m[k]), gust: Math.round(f.hourly.wind_gusts_10m[k]), rain: f.hourly.precipitation_probability[k], mm: +(f.hourly.precipitation[k] || 0).toFixed(1), snow: +(f.hourly.snowfall[k] || 0).toFixed(1)};
+    // ESPN's own forecast for the game (what its app shows) adds the condition: "Light Rain", "Snow"...
+    const ew = g.ew || {}, cond = String(ew.txt || ""), espnRain = /rain|shower|storm|lluvia/i.test(cond), espnSnow = /snow|flurr|sleet|nieve/i.test(cond);
+    g.wx = {cond, espnRain, espnSnow, temp: Math.round(f.hourly.temperature_2m[k]), wind: Math.round(f.hourly.wind_speed_10m[k]), gust: Math.round(f.hourly.wind_gusts_10m[k]), rain: f.hourly.precipitation_probability[k], mm: +(f.hourly.precipitation[k] || 0).toFixed(1), snow: +(f.hourly.snowfall[k] || 0).toFixed(1)};
   });
 
   // Scoring environment: each team's implied points (total and spread) vs the league's points per game

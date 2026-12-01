@@ -317,12 +317,12 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
   </div>
 </header>
 <main><div class="wrap" id="view"><div class="loading">Cargando picks…</div></div></main>
-<footer class="ver">Versión de la app: 30 nov 6:25 p.m. · diseño v2</footer>
-<script src="model.js?v=20261130-1825"></script>
+<footer class="ver">Versión de la app: 30 nov 6:35 p.m. · diseño v2</footer>
+<script src="model.js?v=20261130-1835"></script>
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261130-1825";
+const APP_VERSION = "20261130-1835";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1409,7 +1409,7 @@ function socAlts(g, gi, gps, main, up, cs) {
 }
 // NFL stadium and weather, one short line under the pick
 const nflWxLine = g => { const w = g.wx; if (!w) return ""; if (w.indoor) return `<div class="m-alt">🏟️ Estadio techado: el clima no cuenta</div>`;
-  const W = M.nflWx(w), bits = [`🌡️ ${w.temp}°F (${Math.round((w.temp - 32) / 1.8)}°C)`, `💨 ${w.wind} mph${w.gust >= w.wind + 8 ? ` (ráfagas ${w.gust})` : ""}`, w.snow >= 0.5 ? `❄️ nieve` : w.rain >= 30 ? `🌧️ ${w.rain}%` : ""].filter(Boolean);
+  const W = M.nflWx(w), bits = [`🌡️ ${w.temp}°F (${Math.round((w.temp - 32) / 1.8)}°C)`, `💨 ${w.wind} mph (${Math.round(w.wind * 1.609)} km/h)${w.gust >= w.wind + 8 ? `, ráfagas ${w.gust}` : ""}`, w.snow >= 0.5 || w.espnSnow ? `❄️ nieve` : w.espnRain ? `🌧️ ${/light/i.test(w.cond) ? "lluvia ligera" : /heavy/i.test(w.cond) ? "lluvia fuerte" : "lluvia"}` : w.rain >= 20 ? `🌧️ ${w.rain}% de lluvia` : ""].filter(Boolean);
   return `<div class="m-alt">🏟️ Al aire libre · ${bits.join(" · ")}${W.pts ? ` · <b style="color:var(--ink)">${esc(W.why)}: ~${-W.pts} pts menos</b>` : ` · <b style="color:var(--ink)">no afecta</b>`}</div>`; };
 const mxHtml = g => g.mx && g.mx.length ? `<div class="m-mx">${g.mx.map(x => `<span>${x.ok ? "📊" : "🧱"} ${esc(x.t)}</span>`).join("")}</div>` : "";
 function quickHtml() {

@@ -136,7 +136,7 @@
   // Points the weather takes off an NFL game's total, and a short reason (open-air stadiums only)
   M.nflWx = w => { if (!w || w.indoor) return {pts: 0, why: ""}; let pts = 0; const why = [];
     if (w.wind >= 20 || w.gust >= 30) { pts -= 3; why.push("viento muy fuerte"); } else if (w.wind >= 15 || w.gust >= 25) { pts -= 1.5; why.push("viento fuerte"); }
-    if ((w.snow || 0) >= 0.5 || (w.temp <= 32 && w.rain >= 50)) { pts -= 2; why.push("nieve"); } else if (w.rain >= 70 || (w.mm || 0) >= 2) { pts -= 1; why.push("lluvia"); }
+    if ((w.snow || 0) >= 0.5 || w.espnSnow || (w.temp <= 32 && w.rain >= 50)) { pts -= 2; why.push("nieve"); } else if (w.rain >= 70 || (w.mm || 0) >= 2 || (w.espnRain && /heavy|storm|fuerte/i.test(w.cond || ""))) { pts -= 1; why.push("lluvia fuerte"); }
     if (w.temp != null && w.temp <= 20) { pts -= 1; why.push("frío extremo"); }
     return {pts, why: why.join(", ")}; };
   M.totalModel = (g, ctx, H, A) => {
