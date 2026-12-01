@@ -133,6 +133,12 @@
   };
   // Game total (over/under): what each team scores and allows (this season, leaning on last season early on),
   // scaled by the league average, minus tired legs.
+  // Points the weather takes off an NFL game's total, and a short reason (open-air stadiums only)
+  M.nflWx = w => { if (!w || w.indoor) return {pts: 0, why: ""}; let pts = 0; const why = [];
+    if (w.wind >= 20 || w.gust >= 30) { pts -= 3; why.push("viento muy fuerte"); } else if (w.wind >= 15 || w.gust >= 25) { pts -= 1.5; why.push("viento fuerte"); }
+    if ((w.snow || 0) >= 0.5 || (w.temp <= 32 && w.rain >= 50)) { pts -= 2; why.push("nieve"); } else if (w.rain >= 70 || (w.mm || 0) >= 2) { pts -= 1; why.push("lluvia"); }
+    if (w.temp != null && w.temp <= 20) { pts -= 1; why.push("frío extremo"); }
+    return {pts, why: why.join(", ")}; };
   M.totalModel = (g, ctx, H, A) => {
     const L = g.lines || {}, line = Number(L.total); if (!line || !L.overOdds || !L.underOdds) return null;
     const T = ctx.teams, sp = ctx.sp || ctx.name, K = ctx.prevK || 8;
@@ -143,7 +149,9 @@
     const lg = ctx.__lg, rest = g.rest || {};
     // Absences are not subtracted: long ones already show in this season's averages and the book prices the new ones
     const eh = h.pf * a.pa / lg - (rest.h === 1 ? 1 : 0), ea = a.pf * h.pa / lg - (rest.a === 1 ? 1 : 0);
-    const proj = eh + ea, sd = sp === "NFL" ? 13 : 18, pm = 1 - M.phi((line - proj) / sd);
+    // NFL weather at kickoff: strong wind and snow/heavy rain cut scoring (passing and kicking suffer)
+    const wxA = sp === "NFL" ? M.nflWx(g.wx).pts : 0;
+    const proj = eh + ea + wxA, sd = sp === "NFL" ? 13 : 18, pm = 1 - M.phi((line - proj) / sd);
     const mk = (1 / L.overOdds) / (1 / L.overOdds + 1 / L.underOdds), cal = M.calAdj(`${sp}|game`);
     // The book weighs 60%; if the model is 30+ points away from it, it is probably missing something: no pick
     const pO = clamp(0.4 * pm + 0.6 * mk, 0.02, 0.98), far = Math.abs(pm - mk) > 0.3;

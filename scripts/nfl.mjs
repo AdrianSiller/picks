@@ -153,10 +153,10 @@ export async function buildNFL(now = new Date()) {
     const city = g.city; if (!city) return;
     const geo = await J(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&country_code=US`);
     const p = geo && geo.results && geo.results[0]; if (!p) return;
-    const f = await J(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=UTC&forecast_days=8`);
+    const f = await J(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability,precipitation,snowfall&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=UTC&forecast_days=8`);
     const hrs = f && f.hourly && f.hourly.time; if (!hrs) return;
     const k = hrs.indexOf(g.date.slice(0, 13) + ":00"); if (k < 0) return;
-    g.wx = {temp: Math.round(f.hourly.temperature_2m[k]), wind: Math.round(f.hourly.wind_speed_10m[k]), gust: Math.round(f.hourly.wind_gusts_10m[k]), rain: f.hourly.precipitation_probability[k]};
+    g.wx = {temp: Math.round(f.hourly.temperature_2m[k]), wind: Math.round(f.hourly.wind_speed_10m[k]), gust: Math.round(f.hourly.wind_gusts_10m[k]), rain: f.hourly.precipitation_probability[k], mm: +(f.hourly.precipitation[k] || 0).toFixed(1), snow: +(f.hourly.snowfall[k] || 0).toFixed(1)};
   });
 
   // Scoring environment: each team's implied points (total and spread) vs the league's points per game

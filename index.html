@@ -317,12 +317,12 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
   </div>
 </header>
 <main><div class="wrap" id="view"><div class="loading">Cargando picks…</div></div></main>
-<footer class="ver">Versión de la app: 25 nov 6:50 p.m. · diseño v2</footer>
-<script src="model.js?v=20261125-1850"></script>
+<footer class="ver">Versión de la app: 30 nov 6:20 p.m. · diseño v2</footer>
+<script src="model.js?v=20261130-1820"></script>
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261125-1850";
+const APP_VERSION = "20261130-1820";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1407,6 +1407,10 @@ function socAlts(g, gi, gps, main, up, cs) {
   if (gi && L.length < 3 && !up) { const u = gi.up1H >= gi.up1A ? {s: "H", p: gi.up1H} : {s: "A", p: gi.up1A}; if (u.p >= 0.68) L.push(`1 Up ${u.s === "H" ? g.home.abbr : g.away.abbr} <b>≈${fx(1 / (u.p * 1.06))}</b>`); }
   return L.length ? `<div class="m-alt"><span>También:</span> ${L.join(" · ")}</div>` : "";
 }
+// NFL stadium and weather, one short line under the pick
+const nflWxLine = g => { const w = g.wx; if (!w) return ""; if (w.indoor) return `<div class="m-alt">🏟️ Estadio techado: el clima no cuenta</div>`;
+  const W = M.nflWx(w), bits = [`🌡️ ${w.temp}°F (${Math.round((w.temp - 32) / 1.8)}°C)`, `💨 ${w.wind} mph${w.gust >= w.wind + 8 ? ` (ráfagas ${w.gust})` : ""}`, w.snow >= 0.5 ? `❄️ nieve` : w.rain >= 30 ? `🌧️ ${w.rain}%` : ""].filter(Boolean);
+  return `<div class="m-alt">🏟️ Al aire libre · ${bits.join(" · ")}${W.pts ? ` · <b style="color:var(--ink)">${esc(W.why)}: ~${-W.pts} pts menos</b>` : ""}</div>`; };
 const mxHtml = g => g.mx && g.mx.length ? `<div class="m-mx">${g.mx.map(x => `<span>${x.ok ? "📊" : "🧱"} ${esc(x.t)}</span>`).join("")}</div>` : "";
 function quickHtml() {
   const out = [], days = {};
@@ -1432,7 +1436,7 @@ function quickHtml() {
       if (!parts.length) { const t = DATA.cands.filter(c => c.g === g.id && c.p && !c.out && c.pr >= 0.6).sort((a, b) => b.pr - a.pr)[0];
         if (t) parts.push(`<div class="m-pick"><span class="k">Lo más probable</span><b>${esc(t.n)} ${t.s === "over" ? "más de" : "menos de"} ${t.l} ${MK[t.m].lbl} <small style="font-weight:500;color:var(--muted)">· ${fx(t.p)} · ${pct(t.pr)}</small></b></div><div class="m-alt">⚠️ No es pick: ${M.gateOn(M.gateKey(t, S.name)) ? "el momio no paga lo suficiente" : "ese tipo de pick pega seguido pero pierde dinero en el registro"}. Informativo.</div>`); }
       for (const c of [...top, ...prob].filter(c => c.g === g.id).sort((a, b) => b.pr - a.pr).slice(0, 3)) parts.push(qPick(`${c.n} ${c.m === "ATD" ? "anota TD" : (c.s === "over" ? "más de " : "menos de ") + c.l + " " + MK[c.m].lbl}`, fx(c.p), c.pr, safe.includes(c) ? "safe" : top.includes(c) ? "ok" : "mid"));
-      (days[dayKey(g.date)] = days[dayKey(g.date)] || []).push(`<button class="blk${parts.length ? "" : " off"}" data-qg="${g.id}">${qHead(g, sp, S.name)}${parts.join("") || `<div class="m-pick"><span class="k">Pick</span><b class="no">Sin pick: nada pasa los filtros</b></div>`}${mxHtml(g)}</button>`); }
+      (days[dayKey(g.date)] = days[dayKey(g.date)] || []).push(`<button class="blk${parts.length ? "" : " off"}" data-qg="${g.id}">${qHead(g, sp, S.name)}${parts.join("") || `<div class="m-pick"><span class="k">Pick</span><b class="no">Sin pick: nada pasa los filtros</b></div>`}${S.name === "NFL" ? nflWxLine(g) : ""}${mxHtml(g)}</button>`); }
   }
   const today = dayKey(new Date()), showLive = !filt.day || filt.day === today;
   for (const [k, arr] of Object.entries(days).sort()) out.push(`<div class="qday">${k === today ? "🔜 Por iniciar · hoy" : esc(dayLbl(k))}</div>`, ...arr);
