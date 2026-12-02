@@ -436,7 +436,8 @@
   };
   // A pick the match itself backs strongly (75%+ of both teams' recent games, model at least as high as the book, usual price)
   // may come from a market the log paused: the match decides, the market history does not veto it
-  M.matchBacked = c => c.sup != null && c.sup >= 0.75 && c.pm != null && c.mk != null && c.pm >= c.mk && c.pm - c.mk <= M.SOC.hi && c.p >= 1.25 && c.pr >= 0.6 && c.p * c.mk >= 0.92;
+  // Team markets only: player shots revived this way lost (pshot 8/13 -20%, psot 11/17 -13%, Nov 24-Dec 1)
+  M.matchBacked = c => !M.isPl(c) && c.sup != null && c.sup >= 0.75 && c.pm != null && c.mk != null && c.pm >= c.mk && c.pm - c.mk <= M.SOC.hi && c.p >= 1.25 && c.pr >= 0.6 && c.p * c.mk >= 0.92;
   M.socWhy = (teams, g, c, gi) => {
     const pc = x => Math.round(x * 100) + "%", rows = ab => (teams[ab] || []).filter(r => !r[8]).slice(0, 10), H = rows(g.home.abbr), A = rows(g.away.abbr), out = [];
     const cnt = (r, f) => r.filter(f).length, avg = (r, f) => r.length ? (r.reduce((s, x) => s + f(x), 0) / r.length).toFixed(1) : "–";
@@ -513,7 +514,8 @@
   // Paused markets are allowed here (the match decides); player markets are not. Tracked as its own tier ("read").
   M.socRead = (cands, gi) => {
     if (gi && gi.H && gi.A && Math.min(gi.H.n, gi.A.n) < 6) return null;
-    const ok = c => !M.isPl(c) && c.p && c.p >= 1.25 && c.pr >= 0.6 && c.pm != null && c.mk != null && c.pm - c.mk >= -0.05 && c.pm - c.mk <= 0.10 && c.p * c.mk >= 0.92 && !(c.sup != null && c.sup < 0.5) && !c.thin && c.al !== 0;
+    // Tightened Dec 2 (first week: 4/10, -42%): our model at least as high as the book, 62%+, and the match backing it in 65%+ of recent games
+    const ok = c => !M.isPl(c) && c.p && c.p >= 1.25 && c.pr >= 0.62 && c.pm != null && c.mk != null && c.pm >= c.mk && c.pm - c.mk <= 0.10 && c.p * c.mk >= 0.92 && c.sup != null && c.sup >= 0.65 && !c.thin && c.al !== 0;
     return cands.filter(ok).sort((a, b) => (b.pr + pri(b)) - (a.pr + pri(a)))[0] || null; };
   // "Very likely": the clear favourite at a fair price (the book, Pinnacle when we have it, gives it 75%+ and the price is at least
   // 95% of fair), backed by the teams' recent games. Our goals model underrates big favourites, so here the market leads (Nov 24).
