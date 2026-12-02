@@ -1,18 +1,18 @@
-[11s] NBA ok
-[20s] NFL ok
+[8s] NBA ok
+[13s] NFL ok
 fotmob historial: 0 de 1 equipos con poco historial: 
 fotmob xG: 0 de 100 equipos
 fotmob partido a partido: 52 equipos con xG de sus últimos partidos
-[299s] Soccer ok
-[301s] SGO NFL ok
-[301s] SGO NFL priced 162
-[301s] SGO UCL ok
-[301s] SGO UCL matched 0
-[301s] gates NBA|3PM|under, SOC|dc, SOC|pshot, SOC|tot, SOC|tt|O, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
-[301s] calibración {"_n":7575,"NBA|prop|over":0.006,"NBA|prop|under":0.002,"NBA|game":-0.046,"NFL|prop|over":-0.024,"NFL|prop|under":-0.028,"NFL|game":0.015,"SOC|soc":-0.036,"SOC|dc":0.007,"SOC|dc1h":-0.001,"SOC|tot":0.004,"SOC|tt":0.016,"SOC|tc":-0.072,"SOC|psot":-0.052,"SOC|pshot":-0.08,"SOC|btts":-0.024,"SOC|1x2":0.011,"SOC|cor":0.042,"SOC|pgoal":-0.029,"SOC|hc":0.044}
-[301s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1169},"NFL":{"w":0.5,"raw":0.5,"n":186}}
-[301s] latest.json 1073 KB NBA 11 games/120 props · NFL 14/162 · soccer 63
-[303s] candidatos guardados 4605
-[303s] grade 2026-12-02 ok
-[305s] bot.json ok
-[305s] done
+[286s] Soccer ok
+[288s] SGO NFL ok
+[288s] SGO NFL priced 162
+[288s] SGO UCL ok
+[288s] SGO UCL matched 0
+[288s] gates NBA|3PM|under, SOC|dc, SOC|pshot, SOC|tot, SOC|tt|O, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
+[288s] calibración {"_n":7575,"NBA|prop|over":0.006,"NBA|prop|under":0.002,"NBA|game":-0.046,"NFL|prop|over":-0.024,"NFL|prop|under":-0.028,"NFL|game":0.015,"SOC|soc":-0.036,"SOC|dc":0.007,"SOC|dc1h":-0.001,"SOC|tot":0.004,"SOC|tt":0.016,"SOC|tc":-0.072,"SOC|psot":-0.052,"SOC|pshot":-0.08,"SOC|btts":-0.024,"SOC|1x2":0.011,"SOC|cor":0.042,"SOC|pgoal":-0.029,"SOC|hc":0.044}
+[288s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1169},"NFL":{"w":0.5,"raw":0.5,"n":186}}
+[288s] latest.json 1067 KB NBA 11 games/120 props · NFL 14/162 · soccer 62
+[289s] candidatos guardados 4561
+[289s] grade 2026-12-02 ok
+[291s] bot.json ok
+[291s] done
