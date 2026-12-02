@@ -317,12 +317,12 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
   </div>
 </header>
 <main><div class="wrap" id="view"><div class="loading">Cargando picks…</div></div></main>
-<footer class="ver">Versión de la app: 30 nov 6:35 p.m. · diseño v2</footer>
-<script src="model.js?v=20261130-1835"></script>
+<footer class="ver">Versión de la app: 2 dic 6:10 p.m. · diseño v2</footer>
+<script src="model.js?v=20261202-1810"></script>
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261130-1835";
+const APP_VERSION = "20261202-1810";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1301,25 +1301,33 @@ function matchupHtml(g) {
     <div class="note">#1 = la defensa que más permite de 32 (abajo, yardas por juego). Verde: top 8 que más permite, favorece a la ofensiva rival. Rojo: de las que menos permiten.</div>`;
 }
 function viewParlays() {
-  const pool = topNow().filter(c => !c.sm && !c.q && c.p);
-  const combos = [];
-  for (let a = 0; a < pool.length; a++) for (let b = a + 1; b < pool.length; b++) {
-    if (pool[a].g === pool[b].g) continue;
-    combos.push([pool[a], pool[b]]);
-    for (let d = b + 1; d < pool.length; d++) { if (new Set([pool[a].g, pool[b].g, pool[d].g]).size === 3) combos.push([pool[a], pool[b], pool[d]]); }
-  }
-  const prob = cs => cs.reduce((s, c) => s * c.pr, 1), odds = cs => cs.reduce((s, c) => s * c.p, 1);
-  const pick = (f, n) => combos.filter(cs => cs.length === n).sort((x, y) => f(y) - f(x))[0];
+  // Pool: every pick of the next games (game picks, props, reading props), one leg per game, with its price and probability
+  const now = Date.now(), soonG = DATA.games.filter(g => new Date(g.date) > now && new Date(g.date) < now + 30 * 36e5 && (!filt.day || inDay(g)));
+  const TL = {solid: "✅", likely: "🛡️", fair: "📖", prob: "📖", read: "📖"}, legs = [];
+  for (const g of soonG) { const opts = [];
+    if (S.teams && S.teams[g.home.abbr] && S.teams[g.away.abbr]) { const m = gameModel(g); if (m.play && m.best.price) opts.push({g: g.id, gm: g, lbl: m.best.lbl.replace(" (moneyline)", " ML").replace(" (spread)", ""), p: m.best.price, pr: m.best.p, tag: TL[m.tier] || "📖"}); }
+    for (const c of DATA.cands.filter(c => c.g === g.id && c.p && !c.out && !M.fails(c, S.name))) opts.push({g: g.id, gm: g, lbl: `${c.n} ${c.s === "over" ? "más de" : "menos de"} ${c.l} ${MK[c.m].lbl}`, p: c.p, pr: c.pr, tag: "✅"});
+    const rd = M.propRead(DATA.cands, S.name, g.id); if (rd && rd.p) opts.push({g: g.id, gm: g, lbl: `${rd.n} ${rd.s === "over" ? "más de" : "menos de"} ${rd.l} ${MK[rd.m].lbl}`, p: rd.p, pr: rd.pr, tag: "📖"});
+    opts.sort((a, b) => b.pr - a.pr); if (opts[0]) legs.push(opts[0]); }
+  const pool = legs.filter(l => l.p >= 1.08).sort((a, b) => b.pr - a.pr).slice(0, 10);
+  if (pool.length < 2) return `<div class="card meta" style="cursor:default">Hoy no hay suficientes picks de partidos distintos para armar parlays.</div>`;
+  const combos = [], P = cs => cs.reduce((s, c) => s * c.pr, 1), O = cs => cs.reduce((s, c) => s * c.p, 1);
+  const rec = (start, cur) => { if (cur.length >= 2) combos.push(cur.slice()); if (cur.length === 4) return; for (let k = start; k < pool.length; k++) { cur.push(pool[k]); rec(k + 1, cur); cur.pop(); } };
+  rec(0, []);
+  const best = (n, f, flt = () => true) => combos.filter(cs => cs.length === n && flt(cs)).sort((x, y) => f(y) - f(x))[0];
+  const ev = cs => P(cs) * O(cs), used = new Set(), key = cs => cs.map(c => c.g).sort().join("|");
   const slips = [
-    ["Más sólido · 2 picks", "La pareja con mayor probabilidad combinada.", pick(prob, 2)],
-    S.hasPrices ? ["Mejor pago · 2 picks", "Mayor pago esperado: probabilidad × momio.", pick(cs => prob(cs) * odds(cs), 2)] : null,
-    ["Más sólido · 3 picks", "Un pick por partido, los tres más consistentes.", pick(prob, 3)],
-  ].filter(s => s && s[2]);
-  return (filt.game ? `<p class="note" style="margin:0">Los parlays combinan partidos distintos, así que aquí se muestran sin filtro de partido.</p>` : "") + `<p class="lead">Armados solo con picks del top 10 con momio, de partidos distintos, sin muestra chica ni jugadores en duda, para que un mismo juego no arrastre a todo el parlay.</p>` + slips.map(([t, d, cs]) => `<div class="card slip" style="cursor:default">
+    ["🛡️ Más seguro · 2 patas", "La pareja con más probabilidad de pegar.", best(2, P)],
+    ["⚖️ Equilibrado · 2 patas", "Mejor relación entre probabilidad y pago (paga 1.60 o más).", best(2, ev, cs => O(cs) >= 1.6)],
+    ["🛡️ Más seguro · 3 patas", "Los tres picks más firmes de partidos distintos.", best(3, P)],
+    ["⚖️ Equilibrado · 3 patas", "Probabilidad y pago balanceados (paga 2.20 o más).", best(3, ev, cs => O(cs) >= 2.2)],
+    ["🚀 Pago alto · 4 patas", "Cuatro patas: paga más, pero pega menos seguido. Monto chico.", best(4, P)],
+  ].filter(x => x[2] && !used.has(key(x[2])) && used.add(key(x[2])));
+  return `<p class="lead">Parlays armados con los picks de hoy: una pata por partido, de 2 a 4 patas. Entre más patas, más paga y menos seguido pega.</p>` + slips.map(([t, d, cs]) => `<div class="card slip" style="cursor:default">
       <h2>${t}</h2><div class="meta">${d}</div>
-      <ul class="legs">${cs.map(c => `<li><span><b>${esc(c.n)}</b> · ${pickLbl(c)}<br><span class="team-line">${esc(tname(c.t))} · ${POS[c.pos] || c.pos}</span></span><span class="lp">${c.p ? fx(c.p) : "—"}</span></li>`).join("")}</ul>
-      <div class="tot"><span class="meta">Estimado ${pct(prob(cs))}</span>${S.hasPrices ? `<b>${fx(odds(cs))}</b>` : `<span class="meta">Momio combinado en tu casa</span>`}</div>
-    </div>`).join("") + `<p class="note">La probabilidad combinada supone que los picks son independientes entre sí. Los momios combinados pueden variar en tu casa de apuestas.</p>`;
+      <ul class="legs">${cs.map(c => `<li><span>${c.tag} <b>${esc(c.lbl)}</b><br><span class="team-line">${esc(c.gm.away.abbr)} @ ${esc(c.gm.home.abbr)} · ${new Date(c.gm.date).toLocaleTimeString("es-MX", {hour: "numeric", minute: "2-digit", timeZone: "America/Monterrey"})}</span></span><span class="lp">${fx(c.p)}</span></li>`).join("")}</ul>
+      <div class="tot"><span class="meta">Probabilidad ${pct(P(cs))}</span><b>${fx(O(cs))}</b></div>
+    </div>`).join("") + `<p class="note">La probabilidad supone que las patas son independientes. El momio combinado es multiplicando los de DraftKings; en tu casa puede variar un poco.</p>`;
 }
 function methodHtml() {
   return `<details class="method card" style="cursor:default"><summary>Cómo se calcula</summary>
