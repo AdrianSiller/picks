@@ -156,5 +156,8 @@ export async function buildSOC(now = new Date(), nDays = 6) {
       xg[ab] = {...(xg[ab] || {}), n: t.n, p: ms.length, src: "10", xg: av(m => m.xg[side(m)]), xga: av(m => m.xg[1 - side(m)]), gf: av(m => m.sc[side(m)]), ga: av(m => m.sc[1 - side(m)]),
         sh: av(m => m.sh[side(m)] || 0), sot: av(m => m.sot[side(m)] || 0), pos: av(m => m.pos[side(m)] || 50), bc: av(m => m.bc[side(m)] || 0)}; n++; }
     console.log("fotmob partido a partido:", n, "equipos con xG de sus últimos partidos"); } catch (e) { console.log("fotmob caché no disponible:", e.message); }
-  return {asOf: now.toISOString(), games, teams, meta, players, xg, pgRaw: PGN.n, pbt: Object.fromEntries(Object.entries(PBT).map(([k, v]) => [k, v.n]))};
+  // Player explorer (app "Jugadores" soccer): everyone who played in the teams' recent league / continental matches.
+  // row: [date, shots on target, shots, started, goals, assists], newest first
+  const px = {}; for (const [id, q] of Object.entries(PL)) { const rows = q.rows.filter(r => r[6] !== "CUP").sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 15).map(r => [String(dloc(r[0])).slice(0, 10)].concat(r.slice(1, 6))); if (rows.length >= 3) px[id] = {n: q.n, t: q.t, r: rows}; }
+  return {asOf: now.toISOString(), games, teams, meta, players, xg, px, pgRaw: PGN.n, pbt: Object.fromEntries(Object.entries(PBT).map(([k, v]) => [k, v.n]))};
 }

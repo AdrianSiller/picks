@@ -36,6 +36,8 @@ if (nba.px) { write("nba_players.json", {asOf: now.toISOString(), games: nba.gam
 const nfl = keep(await step("NFL", () => buildNFL(now)), prev.nfl);
 if (nfl.px) { write("nfl_players.json", {asOf: now.toISOString(), games: nfl.games.map(g => ({id: g.id, date: g.date, h: g.home.abbr, a: g.away.abbr})), players: nfl.px}); delete nfl.px; }
 const soc = keep(await step("Soccer", () => buildSOC(now)), prev.soc);
+// Soccer player explorer to its own file
+if (soc.px) { write("soc_players.json", {asOf: now.toISOString(), players: soc.px}); delete soc.px; }
 
 if (runSgo && key) {
   log("SGO NFL priced", await step("SGO NFL", () => priceNFL(key, nfl), 0));
