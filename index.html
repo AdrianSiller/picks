@@ -317,12 +317,12 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
   </div>
 </header>
 <main><div class="wrap" id="view"><div class="loading">Cargando picks…</div></div></main>
-<footer class="ver">Versión de la app: 3 dic 8:00 a.m. · diseño v2</footer>
-<script src="model.js?v=20261203-0800"></script>
+<footer class="ver">Versión de la app: 3 dic 8:05 a.m. · diseño v2</footer>
+<script src="model.js?v=20261203-0805"></script>
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261203-0800";
+const APP_VERSION = "20261203-0805";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -492,7 +492,7 @@ function socViewPicks() {
     return pool.length ? `<h3 class="sub">🟡 También probables <span class="meta">(pagan lo justo)</span></h3>` + pool.map((c, i) => socCard(c, top.length + i)).join("") : (top.length ? "" : `<div class="card meta" style="cursor:default">Ningún partido tiene un pick respaldado.</div>`); })() + startedHtml("SOC");
 }
 function socViewGames() {
-  const order = ["Liga MX", "La Liga", "Premier", "Bundesliga", "Serie A", "Ligue 1", "Champions", "Europa", "Nations League", "Concacaf NL", "Copa del Rey"];
+  const order = ["Liga MX", "La Liga", "Premier", "Bundesliga", "Serie A", "Ligue 1", "Champions", "Europa", "Nations League", "Concacaf NL"];
   return order.filter(lg => !filt.lg || lg === filt.lg).map(lg => {
     const gs = SOC_DATA.games.filter(g => g.lg === lg && (!filt.game || g.id === filt.game) && inDay(g));
     if (!gs.length) return "";
@@ -1363,7 +1363,7 @@ function filterBar() {
   const gs = base.filter(inDay);
   const dchips = days.length > 1 ? `<div class="lgs">${[""].concat(days).map(d => `<button class="lgb dayb" data-day="${d}" aria-pressed="${filt.day === d}">${d ? dayLbl(d) : "Todos los días"}</button>`).join("")}</div>` : "";
   const when = S.custom ? socWhen : time;
-  const lgs = S.custom ? `<div class="lgs">${["", "Liga MX", "La Liga", "Premier", "Bundesliga", "Serie A", "Ligue 1", "Champions", "Europa", "Nations League", "Concacaf NL", "Copa del Rey"].map(l => `<button class="lgb" data-lg="${l}" aria-pressed="${filt.lg === l}">${l || "Todas"}</button>`).join("")}</div>` : "";
+  const lgs = S.custom ? `<div class="lgs">${["", "Liga MX", "La Liga", "Premier", "Bundesliga", "Serie A", "Ligue 1", "Champions", "Europa", "Nations League", "Concacaf NL"].map(l => `<button class="lgb" data-lg="${l}" aria-pressed="${filt.lg === l}">${l || "Todas"}</button>`).join("")}</div>` : "";
   return `<div class="filters">${lgs}${dchips}<label class="fsel" style="${curTab === "games" ? "display:none" : ""}"><span>Partido</span><select id="f-game"><option value="">Todos los partidos</option>${gs.map(g => `<option value="${g.id}"${filt.game === g.id ? " selected" : ""}>${esc(g.away.abbr)} @ ${esc(g.home.abbr)} · ${esc(when(g.date))}</option>`).join("")}</select></label></div>`;
 }
 function wireFilters(v) {
