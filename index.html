@@ -325,7 +325,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261203-1325";
+const APP_VERSION = "20261203-1405";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -951,6 +951,10 @@ function playersHtml() {
     ${q || PX.team ? `${!q ? `<div style="font-weight:700;margin:4px 0 6px">${nbaLogo(PX.team)}${esc(PX.team)} · jugadores por ${curSport === "nba" ? "minutos" : "toques (pases + acarreos + targets)"}</div>` : ""}<div class="px-list">${list.map(id => `<button data-pid="${id}" ${id === PX.pid ? 'style="border-color:var(--ink);font-weight:700"' : ""}>${esc(P[id].n)}<small>${q ? esc(P[id].t) + " · " : ""}${Math.round(mins(id))} ${C.useLbl}${P[id].inj ? " · " + esc(P[id].inj) : ""}</small></button>`).join("") || `<span class="meta">Sin resultados.</span>`}</div>` : ""}
     ${q ? "" : `<div class="note" style="margin-top:0">Toca un equipo de los partidos de hoy y mañana para ver sus jugadores, o escribe arriba para buscar a cualquiera.</div>`}</div>`;
   const R = P[PX.pid]; if (!R) return out;
+  return out + pxCard(R, opp);
+}
+function pxCard(R, opp) {
+  const C = PXC[curSport]; let out = "";
   if (!(PX.st.length > 1 ? pxComboOk(R, PX.st) : pxValid(R, PX.st[0]))) PX.st = curSport === "nfl" ? PXC.nfl.def(R.pos) : ["PTS"];
   const rows = R.r.slice(0, PX.n).slice().reverse(), val = r => PX.st.reduce((s, k) => s + r[PXK[k][0]], 0), vals = rows.map(val), key = PX.st.join("+");
   const bkey = Object.entries(C.ln).find(([, v]) => v === PX.st.join("+")), bookLine = bkey && R.ln && R.ln[bkey[0]] != null ? R.ln[bkey[0]] : null, line = PX.line !== "" && !isNaN(+PX.line) ? +PX.line : bookLine;
@@ -990,10 +994,10 @@ function pxProb(R, line, bookLine) {
   return `<div class="px-sum" style="margin-top:8px"><div><b>${pct(over)}</b><small>${Number.isInteger(line) ? `${line} o más` : `más de ${line}`}<br>justo: ${fair(over)}</small></div><div><b>${pct(1 - over)}</b><small>menos de ${line}<br>justo: ${fair(1 - over)}</small></div></div>
     <div class="note" style="margin-top:0">Probabilidad estimada: ${src}. "Justo" es el momio a partir del cual conviene; si tu casa paga menos, no vale la pena.</div>`;
 }
-function wirePlayers(v) {
-  const re = () => { const y = window.scrollY; v.innerHTML = playersHtml(); wirePlayers(v); window.scrollTo(0, y); };
+function wirePlayers(v, render = playersHtml, reAll) {
+  const re = reAll || (() => { const y = window.scrollY; v.innerHTML = render(); wirePlayers(v, render); window.scrollTo(0, y); });
   const q = v.querySelector("#pxq"); if (q) q.addEventListener("input", () => { PX.q = q.value; const pos = q.selectionStart; re(); const q2 = v.querySelector("#pxq"); q2.focus(); q2.setSelectionRange(pos, pos); });
-  v.querySelectorAll("[data-pid]").forEach(b => b.addEventListener("click", () => { PX.pid = b.dataset.pid; PX.line = ""; if (curSport === "nfl") { const R = PX.data.players[PX.pid]; if (R) PX.st = PXC.nfl.def(R.pos); } re(); const c = v.querySelectorAll(".card")[1]; if (c) c.scrollIntoView({behavior: "smooth", block: "start"}); }));
+  v.querySelectorAll("[data-pid]").forEach(b => b.addEventListener("click", () => { PX.pid = b.dataset.pid; PX.line = ""; if (curSport === "nfl") { const R = PX.data.players[PX.pid]; if (R) PX.st = PXC.nfl.def(R.pos); } re(); const c = render === playersHtml ? v.querySelectorAll(".card")[1] : v.querySelector(".pxin"); if (c) c.scrollIntoView({behavior: "smooth", block: "start"}); }));
   v.querySelectorAll("[data-team]").forEach(b => b.addEventListener("click", () => { PX.team = PX.team === b.dataset.team ? "" : b.dataset.team; re(); }));
   v.querySelectorAll("[data-pst]").forEach(b => b.addEventListener("click", () => { PX.st = b.dataset.pst.split("+"); PX.line = ""; re(); }));
   v.querySelectorAll("[data-pk]").forEach(b => b.addEventListener("click", () => { PX.st = [b.dataset.pk]; PX.line = ""; re(); }));
@@ -1112,6 +1116,58 @@ function sxWire(v, render = sxHtml) {
   v.querySelectorAll("[data-sxp]").forEach(b => b.addEventListener("click", () => { SXS.pid = b.dataset.sxp; SXS.line = ""; re(); const c = render === sxHtml ? v.querySelectorAll(".card")[2] : v.querySelectorAll(".sxin")[1]; if (c) c.scrollIntoView({behavior: "smooth", block: "start"}); }));
   v.querySelectorAll("[data-sxn]").forEach(b => b.addEventListener("click", () => { SXS.n = +b.dataset.sxn; re(); }));
   const l = v.querySelector("#sxl"); if (l) l.addEventListener("change", () => { SXS.line = l.value.replace(",", "."); re(); });
+}
+// ---- 📊 Revisar líneas dentro de un partido de NBA / NFL: puntos del equipo y jugadores de los dos equipos ----
+const GXS = {nba: {mode: "teams", team: "", side: "f", n: 10, line: ""}, nfl: {mode: "teams", team: "", side: "f", n: 10, line: ""}};
+const GXSIDE = {f: "Puntos a favor", a: "Puntos en contra", t: "Total del partido", m: "Margen (ganó por)"};
+// Team rows: [date, opp, "@"/"vs", pf, pa], oldest first
+const gxVals = (ab, side, n) => ((((SPORTS[curSport] || {}).data || {}).teams || {})[ab] || {cur: []}).cur.slice(-n).map(r => ({r, v: side === "f" ? r[3] : side === "a" ? r[4] : side === "t" ? r[3] + r[4] : r[3] - r[4]}));
+function gxHtml(g) {
+  const G = GXS[curSport], sp = curSport, t = G.team === g.away.abbr ? g.away : g.home, o = t === g.home ? g.away : g.home;
+  const tb = x => `<button data-gxt="${esc(x.abbr)}" aria-pressed="${t.abbr === x.abbr}" style="display:inline-flex;align-items:center;gap:6px">${crest(x, sp, "sxc")}${esc(x.abbr)}</button>`;
+  let out = `<div class="px-chips" style="margin-top:10px"><button data-gxm="teams" aria-pressed="${G.mode === "teams"}">Equipo</button><button data-gxm="players" aria-pressed="${G.mode === "players"}">Jugadores</button></div>
+    <div class="px-chips" style="margin-top:0">${tb(g.away)}<span class="meta" style="align-self:center">@</span>${tb(g.home)}</div>`;
+  if (G.mode === "teams") {
+    const items = gxVals(t.abbr, G.side, G.n).map(x => ({v: x.v, lbl: (x.r[2] === "@" ? "@" : "vs") + x.r[1]})), vals = items.map(x => x.v);
+    const line = G.line !== "" && !isNaN(+G.line) ? +G.line : null, A = (ab, sd) => sxAvg(gxVals(ab, sd, G.n).map(x => x.v));
+    const mf = A(t.abbr, "f"), ma = A(t.abbr, "a"), of = A(o.abbr, "f"), oa = A(o.abbr, "a"), pf = (mf + oa) / 2, pa = (ma + of) / 2;
+    const ph = sp === "nba" ? "ej. 112.5" : "ej. 24.5", ph2 = {t: sp === "nba" ? "ej. 225.5" : "ej. 44.5", m: "ej. 5.5"}[G.side] || ph;
+    out += `<div class="frow" style="margin-top:6px"><label class="fsel"><span>Dato</span><select id="gxside">${Object.entries(GXSIDE).map(([k, x]) => `<option value="${k}"${G.side === k ? " selected" : ""}>${x}</option>`).join("")}</select></label></div>
+      <div class="px-chips">${[5, 10, 15].map(n => `<button data-gxn="${n}" aria-pressed="${G.n === n}">Últimos ${n}</button>`).join("")}</div>
+      <div class="px-line">Línea: <input id="gxl" inputmode="decimal" placeholder="${ph2}" value="${esc(G.line)}"><span>escribe una para ver cuántas veces la pasó</span></div>
+      ${items.length ? sxBars(items, line) + sxSummary(vals, line) : `<div class="note">Sin partidos de ${esc(t.abbr)} esta temporada.</div>`}
+      ${G.side === "m" ? `<div class="note" style="margin-top:0">Margen = puntos a favor menos en contra. Para un handicap −5.5 escribe 5.5; para +3.5 escribe −3.5.</div>` : ""}
+      <div class="sub" style="margin:14px 0 6px">Contra ${crest(o, sp, "sxc")} ${esc(o.name || o.abbr)}</div>
+      <div class="tablewrap"><table class="opts"><thead><tr><th></th><th>Anota</th><th>Recibe</th></tr></thead><tbody>
+        <tr><td>${esc(t.abbr)}</td><td><b>${mf.toFixed(1)}</b></td><td>${ma.toFixed(1)}</td></tr>
+        <tr><td>${esc(o.abbr)}</td><td>${of.toFixed(1)}</td><td><b>${oa.toFixed(1)}</b></td></tr></tbody></table></div>
+      <div class="px-sum" style="margin-top:8px"><div><b>${pf.toFixed(1)}</b><small>${esc(t.abbr)} esperado</small></div><div><b>${pa.toFixed(1)}</b><small>${esc(o.abbr)} esperado</small></div><div><b>${(pf + pa).toFixed(1)}</b><small>total esperado</small></div></div>
+      <div class="note" style="margin-top:0">Esperado = promedio de lo que anota uno y lo que recibe el otro (últimos ${G.n}). No ajusta por lesiones ni descanso; el pick de arriba sí.</div>`;
+    return out;
+  }
+  const D = PX.data || {}, P = D.players || {}, C = PXC[sp];
+  if (!P || !Object.keys(P).length) return out + `<div class="note">Todavía no hay datos de jugadores.</div>`;
+  const use = id => { const r = P[id].r.slice(0, 10); return r.reduce((s, x) => s + C.use(x), 0) / (r.length || 1); };
+  const ids = Object.keys(P).filter(id => P[id].t === t.abbr).sort((a, b) => use(b) - use(a)).slice(0, 25);
+  out += `<div class="px-list">${ids.map(id => `<button data-pid="${id}" ${id === PX.pid ? 'style="border-color:var(--ink);font-weight:700"' : ""}>${esc(P[id].n)}<small>${Math.round(use(id))} ${C.useLbl}${P[id].inj ? " · " + esc(P[id].inj) : ""}</small></button>`).join("") || `<span class="meta">Sin jugadores.</span>`}</div>`;
+  const R = P[PX.pid]; if (!R || R.t !== t.abbr) return out;
+  const opp = () => `${R.t === g.home.abbr ? "vs" : "@"} ${R.t === g.home.abbr ? g.away.abbr : g.home.abbr}`;
+  return out + pxCard(R, opp).replace('<div class="card" style="cursor:default">', '<div class="sxin pxin">');
+}
+async function gxOpen(d) {
+  const sp = curSport, g = (DATA.games || []).find(x => x.id === d.dataset.gid), slot = d.querySelector(".sxslot"); if (!g || !slot || !PXC[sp]) return;
+  PX = PXS[sp]; PXK = PXC[sp].K; PXP = PXC[sp].P;
+  if (!PX.data) PX.data = await getData(PXC[sp].file);
+  const G = GXS[sp]; if (G.team !== g.home.abbr && G.team !== g.away.abbr) { G.team = g.home.abbr; G.line = ""; }
+  const render = () => gxHtml(g), wire = () => {
+    wirePlayers(slot, render, re);
+    slot.querySelectorAll("[data-gxm]").forEach(b => b.addEventListener("click", () => { G.mode = b.dataset.gxm; G.line = ""; re(); }));
+    slot.querySelectorAll("[data-gxt]").forEach(b => b.addEventListener("click", () => { G.team = b.dataset.gxt; G.line = ""; PX.pid = ""; re(); }));
+    slot.querySelectorAll("[data-gxn]").forEach(b => b.addEventListener("click", () => { G.n = +b.dataset.gxn; re(); }));
+    const sd = slot.querySelector("#gxside"); if (sd) sd.addEventListener("change", () => { G.side = sd.value; G.line = ""; re(); });
+    const l = slot.querySelector("#gxl"); if (l) l.addEventListener("change", () => { G.line = l.value.replace(",", ".").replace("−", "-"); re(); }); },
+    re = () => { const y = window.scrollY; slot.innerHTML = render(); wire(); window.scrollTo(0, y); };
+  re();
 }
 function viewPerf() {
   const sp = S.name === "Soccer" ? "SOC" : S.name, days = RESULTS.days || [];
@@ -1339,6 +1395,7 @@ function viewGames() {
       ${M.tot ? `<div class="gpick${M.tot.play ? "" : " pass"}" style="margin-top:8px"><div class="gpick-h">${M.tot.play ? "Total (over/under)" : "Total: sin pick"}</div>
         ${M.tot.play ? `<div class="gpick-main"><span>${esc(M.tot.best.lbl)}</span><b>${fx(M.tot.best.price)}</b></div><div class="probtxt"><span>Probabilidad estimada <b>${pct(M.tot.best.p)}</b></span><span>Conviene si tu casa paga <b>${fx(1 / M.tot.best.p)}</b> o más</span></div>` : ""}
         <div class="gpick-why">Proyectamos ~${M.tot.proj.toFixed(0)} puntos contra la línea de ${M.tot.line} (${esc(g.home.abbr)} ~${M.tot.eh.toFixed(0)}, ${esc(g.away.abbr)} ~${M.tot.ea.toFixed(0)}). Este año ${esc(g.home.abbr)} mete ${M.tot.h.cpf.toFixed(1)} y recibe ${M.tot.h.cpa.toFixed(1)}; ${esc(g.away.abbr)} mete ${M.tot.a.cpf.toFixed(1)} y recibe ${M.tot.a.cpa.toFixed(1)}. Modelo ${pct(M.tot.pm)} al over, casa ${pct(M.tot.mk)}.${M.tot.far ? " El modelo y la casa están muy lejos: algo no estamos viendo, mejor no." : ""}</div></div>` : ""}
+      <details class="gmore gxg" data-gid="${g.id}"><summary>📊 Revisar líneas (puntos y jugadores)</summary><div class="sxslot"></div></details>
       <details class="gmore"><summary>Ver detalle del partido</summary>
       ${B ? `      <h3 class="sub">Moneyline o spread: las opciones</h3>
       <table class="opts"><thead><tr><th>Opción</th><th>Momio</th><th>Estimado</th><th>Casa</th></tr></thead><tbody>
@@ -1490,6 +1547,7 @@ function filterBar() {
   return `<div class="filters">${lgs || dchips ? `<div class="frow">${lgs}${dchips}</div>` : ""}<label class="fsel" style="${curTab === "games" ? "display:none" : ""}"><span>Partido</span><select id="f-game"><option value="">Todos los partidos</option>${gs.map(g => `<option value="${g.id}"${filt.game === g.id ? " selected" : ""}>${esc(g.away.abbr)} @ ${esc(g.home.abbr)} · ${esc(when(g.date))}</option>`).join("")}</select></label></div>`;
 }
 function wireFilters(v) {
+  if (!S.custom) v.querySelectorAll("details.gxg").forEach(d => d.addEventListener("toggle", () => { if (d.open) gxOpen(d); }));
   const sel = v.querySelector("#f-game"); if (sel) sel.addEventListener("change", () => { filt.game = sel.value; show(curTab); });
   const lgS = v.querySelector("#f-lg"); if (lgS) lgS.addEventListener("change", () => { filt.lg = lgS.value; filt.game = ""; show(curTab); });
   const dyS = v.querySelector("#f-day"); if (dyS) dyS.addEventListener("change", () => { filt.day = dyS.value; filt.game = ""; show(curTab); });
