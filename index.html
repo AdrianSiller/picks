@@ -107,6 +107,7 @@ svg text{font-family:var(--f-mono)}
 .lgb{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer}
 .lgb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .sxc{width:18px;height:18px;object-fit:contain;vertical-align:middle}
+.sxin{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .fsel{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px}
 .fsel span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -324,7 +325,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261203-1130";
+const APP_VERSION = "20261203-1325";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -476,6 +477,11 @@ function socCard(c, i) {
   </button>`;
 }
 function socWire(root) {
+  root.querySelectorAll("details.sxg").forEach(d => d.addEventListener("toggle", async () => { if (!d.open) return;
+    if (!SXS.data) SXS.data = (await getData("data/soc_players.json")) || {players: {}};
+    const g = socGames[d.dataset.gid], slot = d.querySelector(".sxslot"); if (!g || !slot) return;
+    if (SXS.team !== g.home.abbr && SXS.team !== g.away.abbr) { SXS.team = g.home.abbr; SXS.pid = ""; SXS.line = ""; }
+    const render = () => sxGameHtml(g); slot.innerHTML = render(); sxWire(slot, render); }));
   root.querySelectorAll(".card[data-sk]").forEach(el => el.addEventListener("click", () => {
     const open = el.getAttribute("aria-expanded") === "true";
     el.setAttribute("aria-expanded", String(!open));
@@ -528,6 +534,7 @@ function socViewGames() {
         ${others.length ? `<div class="others"><h4>Opciones sin momio</h4>${others.map(c => `<div class="mini"><span><b>${esc(c.lbl)}</b><br><span class="meta">Conviene si tu casa paga ${fx(1 / c.pr)} o más</span></span><span class="r"><b>—</b><br><span class="meta">${pct(c.pr)}</span></span></div>`).join("")}</div>` : ""}`}
         ${extras.length ? `<div class="gpick extra"><div class="gpick-h">También respaldados</div>${extras.map(c => { const w = window.M.socWhy(SOC_DATA.teams, g, c, m);
           return `<div class="gpick-main" style="margin-top:8px"><span>${esc(c.lbl)}</span><b>${fx(c.p)}</b></div><div class="meta">${pct(c.pr)} · conviene desde ${fx(1 / c.pr)}${w.back === "market" ? " · ⚠️ lo sostiene el mercado" : w.back === "far" ? " · ⚠️ el modelo ve de más" : ""}</div><ul class="why">${w.lines.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}</ul>`; }).join("")}</div>` : ""}
+        <details class="gmore sxg" data-gid="${g.id}"><summary>📊 Revisar líneas (corners, goles, tiros)</summary><div class="sxslot"></div></details>
         <details class="gmore"><summary>Ver detalle del partido</summary>
         ${g.rot ? `<div class="inj">${[["a", g.away.abbr], ["h", g.home.abbr]].filter(([k]) => g.rot[k]).map(([k, t]) => g.rot[k].next != null ? `<b>${t}</b> juega Champions en ${g.rot[k].next} día${g.rot[k].next === 1 ? "" : "s"}: posible rotación` : `<b>${t}</b> viene de jugar Champions hace ${g.rot[k].prev} día${g.rot[k].prev === 1 ? "" : "s"}: posible cansancio`).join("<br>")}. No lo damos por hecho: el modelo solo lo toma en cuenta cuando salen las alineaciones (como 1 hora antes, dale ↻ Actualizar).</div>` : ""}
         ${g.xi ? `<div class="inj"><b>Alineaciones confirmadas:</b> ${[["a", g.away.abbr], ["h", g.home.abbr]].filter(([k]) => g.xi[k]).map(([k, t]) => g.xi[k].miss.length ? `${t} sin ${g.xi[k].miss.map(esc).join(", ")}` : `${t} con su once habitual`).join(" · ")}.</div>` : ""}
@@ -1088,14 +1095,21 @@ function sxPlayerCard(I) {
     ${sxBars(items, line)}${sxSummary(vals, line)}
     <div class="note" style="margin-top:0">Titular en ${items.filter(x => x.r[3]).length} de ${items.length}. Liga y torneos continentales.</div>${riv}</div>`;
 }
-function sxWire(v) {
-  const re = () => { const y = window.scrollY; v.innerHTML = sxHtml(); sxWire(v); window.scrollTo(0, y); };
+// Inside a match: the same explorer for its two teams
+function sxGameHtml(g) {
+  const I = sxInfo(), tb = t => `<button data-sxt="${esc(t.abbr)}" aria-pressed="${SXS.team === t.abbr}" style="display:inline-flex;align-items:center;gap:6px">${crest(t, "soc", "sxc")}${esc(t.name)}</button>`;
+  const body = SXS.mode === "teams" ? sxTeamCard(I) : sxPlayerCard(I);
+  return `<div class="px-chips" style="margin-top:10px"><button data-sxm="teams" aria-pressed="${SXS.mode === "teams"}">Equipos</button><button data-sxm="players" aria-pressed="${SXS.mode === "players"}">Jugadores</button></div>
+    <div class="px-chips" style="margin-top:0">${tb(g.home)}${tb(g.away)}</div>${body.replaceAll('class="card" style="cursor:default"', 'class="sxin"')}`;
+}
+function sxWire(v, render = sxHtml) {
+  const re = () => { const y = window.scrollY; v.innerHTML = render(); sxWire(v, render); window.scrollTo(0, y); };
   const q = v.querySelector("#sxq"); if (q) q.addEventListener("input", () => { SXS.q = q.value; const pos = q.selectionStart; re(); const q2 = v.querySelector("#sxq"); q2.focus(); q2.setSelectionRange(pos, pos); });
   const sel = (id, k, reset) => { const e = v.querySelector(id); if (e) e.addEventListener("change", () => { SXS[k] = e.value; if (reset) SXS.line = ""; re(); }); };
   sel("#sxlg", "lg"); sel("#sxst", "st", 1); sel("#sxside", "side", 1); sel("#sxpst", "pst", 1);
   v.querySelectorAll("[data-sxm]").forEach(b => b.addEventListener("click", () => { SXS.mode = b.dataset.sxm; SXS.line = ""; re(); }));
-  v.querySelectorAll("[data-sxt]").forEach(b => b.addEventListener("click", () => { SXS.team = b.dataset.sxt; SXS.pid = ""; SXS.line = ""; SXS.q = ""; re(); const c = v.querySelectorAll(".card")[1]; if (c) c.scrollIntoView({behavior: "smooth", block: "start"}); }));
-  v.querySelectorAll("[data-sxp]").forEach(b => b.addEventListener("click", () => { SXS.pid = b.dataset.sxp; SXS.line = ""; re(); const c = v.querySelectorAll(".card")[2]; if (c) c.scrollIntoView({behavior: "smooth", block: "start"}); }));
+  v.querySelectorAll("[data-sxt]").forEach(b => b.addEventListener("click", () => { SXS.team = b.dataset.sxt; SXS.pid = ""; SXS.line = ""; SXS.q = ""; re(); const c = render === sxHtml && v.querySelectorAll(".card")[1]; if (c) c.scrollIntoView({behavior: "smooth", block: "start"}); }));
+  v.querySelectorAll("[data-sxp]").forEach(b => b.addEventListener("click", () => { SXS.pid = b.dataset.sxp; SXS.line = ""; re(); const c = render === sxHtml ? v.querySelectorAll(".card")[2] : v.querySelectorAll(".sxin")[1]; if (c) c.scrollIntoView({behavior: "smooth", block: "start"}); }));
   v.querySelectorAll("[data-sxn]").forEach(b => b.addEventListener("click", () => { SXS.n = +b.dataset.sxn; re(); }));
   const l = v.querySelector("#sxl"); if (l) l.addEventListener("change", () => { SXS.line = l.value.replace(",", "."); re(); });
 }
