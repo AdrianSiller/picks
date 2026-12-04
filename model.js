@@ -327,7 +327,7 @@
       // then the same minute-by-minute walk; mixed with the model's like every other market
       const wM0 = (M.UEFA.has(g.lg) || M.NAT.has(g.lg) || M.CUPS.has(g.lg)) ? M.SOC.wCL : M.SOC.w, mkL = M.mktLambdas(pn ? {...L, mlHome: pn.h, draw: pn.d, mlAway: pn.a} : L, pois);
       const up = (a, b) => M.everAhead(a, b, 1), u1H = mkL ? wM0 * up(lh, la) + (1 - wM0) * up(mkL.h, mkL.a) : up(lh, la), u1A = mkL ? wM0 * up(la, lh) + (1 - wM0) * up(mkL.a, mkL.h) : up(la, lh);
-      const gi = {id: g.id, fav: M.socFav(L), lh, la, lc, pH, pD, pA, pBTTS: P((i, j) => i > 0 && j > 0), H, A, up1H: u1H, up1A: u1A, mkL};
+      const gi = {id: g.id, pin: !!pn, fav: M.socFav(L), lh, la, lc, pH, pD, pA, pBTTS: P((i, j) => i > 0 && j > 0), H, A, up1H: u1H, up1A: u1A, mkL};
       games.push(gi);
       // Model weight vs the market: lower in Champions, where teams come from leagues of very different level
       const wM = (M.UEFA.has(g.lg) || M.NAT.has(g.lg) || M.CUPS.has(g.lg)) ? M.SOC.wCL : M.SOC.w;
@@ -540,7 +540,14 @@
     return cands.filter(ok).sort((a, b) => b.mk - a.mk)[0] || null; };
   M.socGamePicks = (cands, gi, max = 3) => {
     // Pinnacle mode: the market (1X2 / double chance) that pays more than Pinnacle's fair price, the most likely first; one per match
-    if (M.PIN) return cands.filter(M.pinPass).sort((a, b) => b.pr - a.pr).slice(0, 1).map(c => ({c, tier: "pin"}));
+    // 1 Up too: its fair price comes from the goals Pinnacle's 1X2 (and the total) imply, with no weight for our model;
+    // our model only has to not be clearly below it. Best of the two by probability.
+    if (M.PIN) { const c = cands.filter(M.pinPass).sort((a, b) => b.pr - a.pr)[0];
+      let u = null; if (gi && gi.pin && gi.mkL && !(gi.H && gi.A && Math.min(gi.H.n, gi.A.n) < 6)) for (const sd of ["H", "A"]) {
+        const pr = sd === "H" ? M.everAhead(gi.mkL.h, gi.mkL.a, 1) : M.everAhead(gi.mkL.a, gi.mkL.h, 1), pm = sd === "H" ? M.everAhead(gi.lh, gi.la, 1) : M.everAhead(gi.la, gi.lh, 1);
+        if (pr >= 0.70 && pm >= pr - 0.08 && (!u || pr > u.pr)) u = {side: sd, pr: +pr.toFixed(3), pin: 1}; }
+      if (u && (!c || u.pr > c.pr + 0.05)) return [{up1: u, tier: "pin"}];
+      return c ? [{c, tier: "pin"}] : u ? [{up1: u, tier: "pin"}] : []; }
     const all0 = cands;
     // Paused types only show when this match backs them strongly (M.matchBacked); a match that contradicts a pick drops it
     cands = cands.filter(c => (M.gateOn(M.socGK(c)) || M.matchBacked(c)) && !(c.sup != null && c.sup < 0.5));

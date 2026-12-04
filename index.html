@@ -325,7 +325,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261204-1230";
+const APP_VERSION = "20261204-1310";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -525,8 +525,8 @@ function socViewGames() {
           ${whyBox(g, top, m, gp.tier)}
         </div>
         ${socAlts(g, m, gpsD, top, null, cs0)}` : (gp && gp.up1 ? `<div class="gpick"><div class="gpick-h">Pick del partido · 1 Up</div>
-          <div class="gpick-main"><span>1 Up ${esc(gp.up1.side === "H" ? g.home.name : g.away.name)}</span><b>≈${fx(1 / (gp.up1.pr * 1.06))}</b></div>
-          <div class="probtxt"><span>Probabilidad estimada <b>${pct(gp.up1.pr)}</b></span><span>Conviene si tu casa paga <b>${fx(1 / gp.up1.pr)}</b> o más</span></div>
+          <div class="gpick-main"><span>1 Up ${esc(gp.up1.side === "H" ? g.home.name : g.away.name)}</span><b>${M.PIN ? "" : "≈" + fx(1 / (gp.up1.pr * 1.06))}</b></div>
+          <div class="probtxt"><span>Probabilidad estimada <b>${pct(gp.up1.pr)}</b></span><span>${M.PIN ? `Juega solo si Stake paga <b>${fx(M.PIN_PAY / gp.up1.pr)}</b> o más` : `Conviene si tu casa paga <b>${fx(1 / gp.up1.pr)}</b> o más`}</span></div>
           ${whyBox(g, {k: "up1", side: gp.up1.side, pr: gp.up1.pr}, m, "up1")}</div>${socAlts(g, m, gpsD, null, gp.up1, cs0)}` : "") + `<div class="gpick pass"${gp && gp.up1 ? ' style="display:none"' : ""}>
           <div class="gpick-h">Sin pick con momio</div>
           <div class="gpick-why" style="margin-top:4px">${others.length ? "Ninguna opción sólida trae momio en la fuente. Abajo van las que sí tienen sustento; compáralas en tu casa." : "Nuestra estimación queda muy cerca de la casa en todos los mercados; mejor pasar este partido."}</div>
