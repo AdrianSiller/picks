@@ -325,7 +325,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261203-1405";
+const APP_VERSION = "20261204-1230";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -519,9 +519,9 @@ function socViewGames() {
           <div class="team" style="text-align:right">${crest(g.home, "soc")}${g.home.abbr}<small>${esc(g.home.name)} · ${g.home.record || ""}</small></div>
         </div>
         ${top ? `<div class="gpick">
-          <div class="gpick-h">${gp.tier === "safe" || gp.tier === "likely" ? "Pick · 🛡️ Seguro" : gp.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>
+          <div class="gpick-h">${M.PIN ? "Pick · 📌 Solo si Stake paga el mínimo" : gp.tier === "safe" || gp.tier === "likely" ? "Pick · 🛡️ Seguro" : gp.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>
           <div class="gpick-main"><span>${esc(top.lbl)}</span><b>${top.p ? (top.est ? "≈" : "") + fx(top.p) : "—"}</b></div>
-          <div class="probtxt"><span>Probabilidad estimada <b>${pct(top.pr)}</b></span><span>Conviene si tu casa paga <b>${fx(1 / top.pr)}</b> o más</span></div>
+          <div class="probtxt"><span>Probabilidad estimada <b>${pct(top.pr)}</b></span><span>${window.M.PIN ? `Juega solo si Stake paga <b>${fx(window.M.PIN_PAY / top.pr)}</b> o más` : `Conviene si tu casa paga <b>${fx(1 / top.pr)}</b> o más`}</span></div>
           ${whyBox(g, top, m, gp.tier)}
         </div>
         ${socAlts(g, m, gpsD, top, null, cs0)}` : (gp && gp.up1 ? `<div class="gpick"><div class="gpick-h">Pick del partido · 1 Up</div>
@@ -1338,7 +1338,7 @@ function changesHtml() {
 document.getElementById("refresh").addEventListener("click", () => { refresh(); rebuild(); });
 document.getElementById("gloss").addEventListener("click", () => { const v = document.getElementById("view"), ex = document.getElementById("glossbox"); if (ex) { ex.remove(); return; }
   v.insertAdjacentHTML("afterbegin", `<div class="card" id="glossbox" style="cursor:default"><h3 class="sub" style="margin-top:0">¿Qué significa?</h3><ul class="why" style="line-height:1.5">
-    <li><b>🛡️ Seguro</b>: el pick más firme; reglas extra estrictas.</li><li><b>✅ Respaldado</b>: nuestras estadísticas y la casa coinciden.</li><li><b>📖 Lectura</b>: lo que mejor respalda el partido, a precio justo, pero con menos margen; apuesta chica.</li>
+    <li><b>📌 Si Stake paga</b>: desde el 4 de diciembre el precio justo lo pone Pinnacle (la casa más precisa), no nuestro modelo. El pick solo vale si Stake paga el mínimo que aparece o más; si paga menos, no se apuesta.</li><li><b>🛡️ Seguro</b>: el pick más firme; reglas extra estrictas.</li><li><b>✅ Respaldado</b>: nuestras estadísticas y la casa coinciden.</li><li><b>📖 Lectura</b>: lo que mejor respalda el partido, a precio justo, pero con menos margen; apuesta chica.</li>
     <li><b>Momio</b>: lo que paga la casa por cada peso (1.50 = ganas 50 centavos por peso).</li><li><b>Conviene si tu casa paga X o más</b>: el momio justo según nuestra probabilidad; si tu casa paga menos, no vale la pena.</li>
     <li><b>ML (moneyline)</b>: que ese equipo gane el partido.</li><li><b>Spread / handicap</b>: el equipo gana por más de X puntos o goles (o pierde por menos si es +X).</li>
     <li><b>1 Up</b>: se paga si el equipo va arriba por 1 gol en cualquier momento, aunque luego no gane.</li><li><b>Doble oportunidad</b>: gana o empata ("X o empate").</li>
@@ -1393,7 +1393,7 @@ function viewGames() {
       ${mxHtml(g)}
       ${B ? gamePickBox(g, M) : ""}
       ${M.tot ? `<div class="gpick${M.tot.play ? "" : " pass"}" style="margin-top:8px"><div class="gpick-h">${M.tot.play ? "Total (over/under)" : "Total: sin pick"}</div>
-        ${M.tot.play ? `<div class="gpick-main"><span>${esc(M.tot.best.lbl)}</span><b>${fx(M.tot.best.price)}</b></div><div class="probtxt"><span>Probabilidad estimada <b>${pct(M.tot.best.p)}</b></span><span>Conviene si tu casa paga <b>${fx(1 / M.tot.best.p)}</b> o más</span></div>` : ""}
+        ${M.tot.play ? `<div class="gpick-main"><span>${esc(M.tot.best.lbl)}</span><b>${fx(M.tot.best.price)}</b></div><div class="probtxt"><span>Probabilidad estimada <b>${pct(M.tot.best.p)}</b></span><span>${window.M.PIN ? `Juega solo si Stake paga <b>${fx(window.M.PIN_PAY / M.tot.best.p)}</b> o más` : `Conviene si tu casa paga <b>${fx(1 / M.tot.best.p)}</b> o más`}</span></div>` : ""}
         <div class="gpick-why">Proyectamos ~${M.tot.proj.toFixed(0)} puntos contra la línea de ${M.tot.line} (${esc(g.home.abbr)} ~${M.tot.eh.toFixed(0)}, ${esc(g.away.abbr)} ~${M.tot.ea.toFixed(0)}). Este año ${esc(g.home.abbr)} mete ${M.tot.h.cpf.toFixed(1)} y recibe ${M.tot.h.cpa.toFixed(1)}; ${esc(g.away.abbr)} mete ${M.tot.a.cpf.toFixed(1)} y recibe ${M.tot.a.cpa.toFixed(1)}. Modelo ${pct(M.tot.pm)} al over, casa ${pct(M.tot.mk)}.${M.tot.far ? " El modelo y la casa están muy lejos: algo no estamos viendo, mejor no." : ""}</div></div>` : ""}
       <details class="gmore gxg" data-gid="${g.id}"><summary>📊 Revisar líneas (puntos y jugadores)</summary><div class="sxslot"></div></details>
       <details class="gmore"><summary>Ver detalle del partido</summary>
@@ -1457,9 +1457,9 @@ function gamePickBox(g, M) {
   else if (isFav) why = `Proyectamos que ${esc(fav.name)} gana por unos ${mg} puntos; es la opción con más probabilidad de pegar.`;
   else why = `Ojo: proyectamos que ${esc(fav.name)} gana (por unos ${mg} puntos), pero la casa lo ve todavía más claro. ${esc(team.name)} pierde más veces de las que gana, pero su momio paga más de lo que debería: es una apuesta de valor, no de favorito.`;
   return `<div class="gpick">
-      <div class="gpick-h">${M.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>
+      <div class="gpick-h">${window.M.PIN ? "Pick · 📌 Solo si Stake paga el mínimo" : M.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>
       <div class="gpick-main"><span>${esc(B.lbl.replace(" (moneyline)", " · ML").replace(" (spread)", ""))}</span><b>${fx(B.price)}</b></div>
-      <div class="probtxt"><span>Probabilidad estimada <b>${pct(B.p)}</b></span><span>Conviene si tu casa paga <b>${fx(1 / B.p)}</b> o más</span></div>
+      <div class="probtxt"><span>Probabilidad estimada <b>${pct(B.p)}</b></span><span>${window.M.PIN ? `Juega solo si Stake paga <b>${fx(window.M.PIN_PAY / B.p)}</b> o más` : `Conviene si tu casa paga <b>${fx(1 / B.p)}</b> o más`}</span></div>
       <div class="gpick-why">${why} ${B.e >= 0.01 ? `Supera a la casa por ${Math.round(B.e * 100)} puntos.` : "Su momio es justo para esa probabilidad."}</div>
     </div>`;
 }
@@ -1579,7 +1579,7 @@ async function viewGrade() {
 // ---- Quick view (Partidos): one block per match with its pick and how backed it is; tap = full detail of that match ----
 let quick = true;
 const QT = {safe: ["t-safe", "🛡️ Seguro"], ok: ["t-ok", "✅ Respaldado"], mid: ["t-mid", "📖 Lectura"], read: ["t-mid", "📖 Lectura"], likely: ["t-safe", "🛡️ Seguro"]};
-const qPick = (lbl, price, pr, tier) => { const [tc, tt] = QT[tier]; return `<div class="m-pick"><span class="k">Pick</span><b>${esc(lbl)}</b><span class="px">${price}</span></div>
+const qPick = (lbl, price, pr, tier) => { const [tc, tt] = M.PIN ? ["t-ok", "📌 Si Stake paga"] : QT[tier]; if (M.PIN) price = "Stake ≥ " + fx(M.PIN_PAY / pr); return `<div class="m-pick"><span class="k">Pick</span><b>${esc(lbl)}</b><span class="px">${price}</span></div>
   <div class="m-conf"><span class="k">Confianza</span><i class="${tc}">${tt}</i><span class="bar ${tier}"><i style="width:${Math.round(pr * 100)}%"></i></span><span class="pct">${Math.round(pr * 100)}%</span></div>`; };
 const qHead = (g, sp, lg) => `<div class="m-top"><span>${new Date(g.date).toLocaleTimeString("es-MX", {hour: "numeric", minute: "2-digit", timeZone: TZ})}</span><span>${esc(lg || "")}</span></div>
   <div class="m-vs"><span class="tm">${crest(g.away, sp)}<b>${esc(g.away.abbr)}</b></span><span class="vx">@</span><span class="tm r"><b>${esc(g.home.abbr)}</b>${crest(g.home, sp)}</span></div>`;
@@ -1587,6 +1587,7 @@ const qShort = l => String(l).replace(" tiros a puerta", " a puerta").replace("A
 // Matchup notes (offense vs defense) built in nfl.mjs: 📊 favorable, 🧱 tough matchup
 // Other backed options of the match (up to 3): the other picks that pass, plus 1 Up when likely, each with its probability and match backing
 function socAlts(g, gi, gps, main, up, cs) {
+  if (M.PIN) return "";
   const alts = gps.filter(x => x.c && x.c !== main).map(x => x.c).slice(0, 3);
   // Fill up with other team markets the match backs at a fair price (same rules as the "reading" pick), so a 1 Up or a single pick never hides the rest
   if (cs && alts.length < 3) { const fam = c => ["dc", "1x2", "hc", "dc1h"].includes(c.k) ? "res" : c.k + (c.team || ""), seen = new Set([...alts, main].filter(Boolean).map(fam));
@@ -1610,6 +1611,7 @@ function quickHtml() {
       const tier = !main ? "mid" : safe[0] === main ? "safe" : gps[0] && gps[0].c === main && gps[0].tier === "read" ? "read" : gps[0] && gps[0].c === main && gps[0].tier === "likely" ? "safe" : (w.back === "ok" || w.back === "form") ? "ok" : "mid";
       const body = main ? qPick(qShort(main.lbl), fx(main.p), main.pr, tier) : up ? qPick(`1 Up ${up.side === "H" ? g.home.abbr : g.away.abbr}`, "≈" + fx(1 / (up.pr * 1.06)), up.pr, "mid") : (() => {
         // No pick: still show what is most likely (team markets first), clearly marked as not a bet (paused market or price that does not pay)
+        if (M.PIN) return `<div class="m-pick"><span class="k">Pick</span><b class="no">Sin pick: ${g.pin && g.pin.h ? "ninguna opción sale bien contra Pinnacle" : "sin precio de Pinnacle todavía"}</b></div>`;
         const top = cs.filter(c => c.p && c.pr >= 0.6 && !M.isPl(c)).sort((a, b) => b.pr - a.pr)[0];
         return top ? `<div class="m-pick"><span class="k">Lo más probable</span><b>${esc(qShort(top.lbl))} <small style="font-weight:500;color:var(--muted)">· ${fx(top.p)} · ${pct(top.pr)}</small></b></div><div class="m-mx"><span>⚠️ No es pick: ${M.gateOn(M.socGK(top)) ? "el momio no paga lo suficiente" : "ese mercado pega seguido pero pierde dinero en el registro"}. Informativo.</span></div>` : `<div class="m-pick"><span class="k">Pick</span><b class="no">Sin pick: nada pasa los filtros</b></div>`; })();
       (days[dayKey(g.date)] = days[dayKey(g.date)] || []).push(`<button class="blk${main || up ? "" : " off"}" data-qg="${g.id}">${qHead(g, "soc", g.lg)}${body}${main && main.supTxt ? `<div class="m-why"><b>Por qué:</b> ${esc(main.supTxt)}</div>` : up && gi ? (() => { const T = up.side === "H" ? g.home : g.away, O = up.side === "H" ? g.away : g.home, rw = ab => (SOC_DATA.teams[ab] || []).filter(r => r && !r[8]).slice(0, 8), tr = rw(T.abbr), orr = rw(O.abbr);
@@ -1622,6 +1624,7 @@ function quickHtml() {
         if (m.play) parts.push(qPick(m.best.lbl.replace(" (moneyline)", " (ML)"), fx(m.best.price), m.best.p, m.tier === "solid" ? "ok" : m.tier === "likely" ? "safe" : "mid"));
         if (m.tot && m.tot.play) parts.push(qPick(`Total ${m.tot.best.lbl.replace("Over", "más de").replace("Under", "menos de")}`, fx(m.tot.best.price), m.tot.best.p, "ok")); }
       if (!parts.length) { const rd = M.propRead(DATA.cands, S.name, g.id); if (rd) parts.push(qPick(`${rd.n} ${(rd.s === "over" ? "más de " : "menos de ") + rd.l + " " + MK[rd.m].lbl}`, fx(rd.p), rd.pr, "read")); }
+      if (!parts.length && M.PIN) parts.push(`<div class="m-pick"><span class="k">Pick</span><b class="no">Sin pick: ${g.pin && g.pin.h ? "ninguna opción sale bien contra Pinnacle" : "sin precio de Pinnacle todavía"}</b></div>`);
       if (!parts.length) { const t = DATA.cands.filter(c => c.g === g.id && c.p && !c.out && c.pr >= 0.6).sort((a, b) => b.pr - a.pr)[0];
         if (t) parts.push(`<div class="m-pick"><span class="k">Lo más probable</span><b>${esc(t.n)} ${t.s === "over" ? "más de" : "menos de"} ${t.l} ${MK[t.m].lbl} <small style="font-weight:500;color:var(--muted)">· ${fx(t.p)} · ${pct(t.pr)}</small></b></div><div class="m-alt">⚠️ No es pick: ${M.gateOn(M.gateKey(t, S.name)) ? "el momio no paga lo suficiente" : "ese tipo de pick pega seguido pero pierde dinero en el registro"}. Informativo.</div>`); }
       for (const c of [...top, ...prob].filter(c => c.g === g.id).sort((a, b) => b.pr - a.pr).slice(0, 3)) parts.push(qPick(`${c.n} ${c.m === "ATD" ? "anota TD" : (c.s === "over" ? "más de " : "menos de ") + c.l + " " + MK[c.m].lbl}`, fx(c.p), c.pr, safe.includes(c) ? "safe" : top.includes(c) ? "ok" : "mid"));

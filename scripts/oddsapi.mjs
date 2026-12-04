@@ -23,14 +23,15 @@ function attach(games, events, soccer) {
       const t = mk(pin, "totals"); if (t) { const ov = t.outcomes.find(x => x.name === "Over"), un = t.outcomes.find(x => x.name === "Under"); if (ov && un && ov.point === un.point) out.tot = {line: ov.point, o: ov.price, u: un.price}; }
       const s = mk(pin, "spreads"); if (s) { const hh = s.outcomes.find(x => x.name === e.home_team), aa = s.outcomes.find(x => x.name === e.away_team); if (hh && aa) out.spr = {h: hh.point, ph: hh.price, pa: aa.price}; } }
     const best = {}; for (const [k, name] of [["h", e.home_team], ["a", e.away_team], ...(soccer ? [["d", "Draw"]] : [])]) for (const b of e.bookmakers || []) { const p = price(b, "h2h", name); if (p && (!best[k] || p > best[k].p)) best[k] = {p, bk: b.title}; }
-    if (out.h || Object.keys(best).length) { g.pin = out; g.best = best; }
+    if (out.h || Object.keys(best).length) { g.pin = out; g.best = best; g.pinAt = new Date().toISOString(); }
   }
 }
-export async function oddsApi(key, {nba, nfl, soc}, now) {
+export async function oddsApi(key, {nba, nfl, soc}, now, only) {
+  const pick = gs => only ? gs.filter(only) : gs;
   let left = null, n = 0;
-  for (const [lg, sport] of Object.entries(SOC)) { const gs = soc.games.filter(g => g.lg === lg && new Date(g.date) - now < 3 * 864e5); if (!gs.length) continue;
+  for (const [lg, sport] of Object.entries(SOC)) { const gs = pick(soc.games.filter(g => g.lg === lg && new Date(g.date) - now < 3 * 864e5)); if (!gs.length) continue;
     const r = await fetchSport(key, sport, "h2h"); attach(gs, r.events, true); left = r.left; n++; }
-  if (nba.games.length) { const r = await fetchSport(key, "basketball_nba", "h2h,totals"); attach(nba.games, r.events, false); left = r.left; n++; }
-  if (nfl.games.some(g => new Date(g.date) - now < 2 * 864e5)) { const r = await fetchSport(key, "americanfootball_nfl", "h2h,spreads,totals"); attach(nfl.games, r.events, false); left = r.left; n++; }
+  if (pick(nba.games).length) { const r = await fetchSport(key, "basketball_nba", "h2h,totals"); attach(nba.games, r.events, false); left = r.left; n++; }
+  if (pick(nfl.games).some(g => new Date(g.date) - now < 3.5 * 864e5)) { const r = await fetchSport(key, "americanfootball_nfl", "h2h,spreads,totals"); attach(nfl.games, r.events, false); left = r.left; n++; }
   return {calls: n, left};
 }

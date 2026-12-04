@@ -65,11 +65,20 @@
   // Gates: each type of pick (e.g. NBA 3PM under, soccer player shots, NFL props) turns itself off and back on from the log.
   // Computed every build (scripts/gates.mjs) and shipped in latest.json; here only the lookup.
   M.GATES = {};
+  // Dec 4: Pinnacle decides. A pick needs Pinnacle's price for that exact market and a price at least as good as Pinnacle's
+  // fair (no-vig) price; our model only filters (it must not be clearly against). Markets without Pinnacle are not picks.
+  // Why: Nov 5 - Dec 4, 658 picks at -8%; keeping only the ones where our model saw value was still -9% (our model is not
+  // sharper than the market), and the closing line value was ~0 everywhere.
+  M.PIN = true;
+  // Our price source (DraftKings via ESPN) almost never beats Pinnacle's fair price, Stake can: so a pick is a market with
+  // Pinnacle's price (the usual books only as a sanity check: 90%+ of fair), and the app tells you the minimum Stake must
+  // pay (Pinnacle fair + 2%). The bet only exists if Stake pays that.
+  M.PIN_MIN = 0.9; M.PIN_PAY = 1.02;
   // Soccer team goals split by side: unders held +3% in both halves of the log, "team scores" (overs) lost (Nov 23 review)
   M.socGK = c => c.k === "tt" ? `SOC|tt|${c.side}` : `SOC|${c.k}`;
   M.gateKey = (c, sport) => sport === "SOC" ? M.socGK(c) : c.kind === "game" || c.bet ? `${sport}|game|${c.bet || c.kind}` : sport === "NFL" ? "NFL|prop" : `${sport}|${c.m}|${c.s}`;
   M.gateOn = k => !(M.GATES[k] && M.GATES[k].on === false);
-  M.fails = (c, sport) => { const cfg = M.CFG[sport];
+  M.fails = (c, sport) => { const cfg = M.CFG[sport]; if (M.PIN) return "sin precio de Pinnacle para comparar";
     const gk = M.gateKey(c, sport); if (!M.gateOn(gk)) return `en pausa: ${M.GATES[gk].why || "va perdiendo en el registro"}`;
     // NBA: when our model sees 10+ points more than the book, the book is usually right (Nov 2026 log: 46-50% hit, -8% to -18%)
     // Nov 19: the only NBA subset that held up in both halves of the log (Nov 4-11 and Nov 11-18) is the props where the book sees it
@@ -78,7 +87,7 @@
     return c.out ? "no juega" : !c.p ? "sin momio en la casa" : c.role === 0 ? "fuera de su rol" : c.pr < cfg.minPr ? `probabilidad baja (${Math.round(c.pr * 100)}%)` : c.e < -0.02 ? "momio caro para lo que estimamos" : ""; };
   // "Reading" prop for a game with no other pick: main-role player, 58%+, the book about as convinced as our model (at most 5 points
   // apart), a usual price, and a type of pick that is not paused. Small stake; tracked as its own tier.
-  M.propRead = (cands, sport, gid) => cands.filter(c => c.g === gid && c.p && !c.out && c.role !== 0 && c.pr >= 0.58 && (c.e == null || c.e >= -0.04) && c.pm != null && c.mkB != null && Math.abs(c.pm - c.mkB) <= 0.05 && M.gateOn(M.gateKey(c, sport)))
+  M.propRead = (cands, sport, gid) => M.PIN ? null : cands.filter(c => c.g === gid && c.p && !c.out && c.role !== 0 && c.pr >= 0.58 && (c.e == null || c.e >= -0.04) && c.pm != null && c.mkB != null && Math.abs(c.pm - c.mkB) <= 0.05 && M.gateOn(M.gateKey(c, sport)))
     .sort((a, b) => b.pr - a.pr)[0] || null;
   M.topPicks = (cands, sport, n = 10) => {
     const cfg = M.CFG[sport], out = [], per = {};
@@ -92,7 +101,7 @@
   };
 
   // Second level: probable props that only pay what they are worth (58%+, at most 6 points under fair), so the top never goes empty
-  M.probables = (cands, sport, n = 6, skip = []) => { const out = [], per = new Set(skip.map(c => c.aid));
+  M.probables = (cands, sport, n = 6, skip = []) => { const out = [], per = new Set(skip.map(c => c.aid)); if (M.PIN) return out;
     cands = cands.filter(c => M.gateOn(M.gateKey(c, sport)) && !(sport === "NBA" && c.pm != null && c.mkB != null && c.pm - c.mkB > 0));
     for (const c of cands.slice().sort((a, b) => M.score(b, sport) - M.score(a, sport))) {
       if (c.out || !c.p || c.role === 0 || c.pr < 0.58 || c.e < -0.06 || per.has(c.aid) || !M.fails(c, sport)) continue;
@@ -154,10 +163,12 @@
     const proj = eh + ea + wxA, sd = sp === "NFL" ? 13 : 18, pm = 1 - M.phi((line - proj) / sd);
     const mk = (1 / L.overOdds) / (1 / L.overOdds + 1 / L.underOdds), cal = M.calAdj(`${sp}|game`);
     // The book weighs 60%; if the model is 30+ points away from it, it is probably missing something: no pick
-    const pO = clamp(0.4 * pm + 0.6 * mk, 0.02, 0.98), far = Math.abs(pm - mk) > 0.3;
+    const pt = g.pin && g.pin.tot && g.pin.tot.line === line ? (1 / g.pin.tot.o) / (1 / g.pin.tot.o + 1 / g.pin.tot.u) : null;
+    const pO = M.PIN ? (pt != null ? pt : mk) : clamp(0.4 * pm + 0.6 * mk, 0.02, 0.98), far = Math.abs(pm - mk) > 0.3;
     const opts = [{lbl: `Over ${line}`, side: "O", p: clamp(pO + cal, 0.02, 0.98), price: L.overOdds}, {lbl: `Under ${line}`, side: "U", p: clamp(1 - pO + cal, 0.02, 0.98), price: L.underOdds}]
       .map(o => ({...o, kind: "tot", line, imp: 1 / o.price, e: o.p - 1 / o.price, cal}));
-    const best = far ? null : opts.filter(o => o.p >= 0.60 && o.e >= -0.02).sort((x, y) => y.p - x.p)[0] || null;
+    const best = M.PIN ? (pt == null ? null : opts.map(o => ({...o, pin: 1})).filter(o => o.price * o.p >= M.PIN_MIN && o.p >= 0.5 && (o.side === "O" ? pm >= o.p - 0.08 : 1 - pm >= o.p - 0.08)).sort((x, y) => y.price * y.p - x.price * x.p)[0] || null)
+      : far ? null : opts.filter(o => o.p >= 0.60 && o.e >= -0.02).sort((x, y) => y.p - x.p)[0] || null;
     return {far, line, proj: +proj.toFixed(1), eh: +eh.toFixed(1), ea: +ea.toFixed(1), h, a, pm, mk, opts, best, play: !!best};
   };
   // ctx: {teams, outs, hca, sd, prevK, prevW}; outs[team] = [[name, minutes, points], ...]
@@ -183,10 +194,10 @@
       pinSp ? nv(pn.spr.ph, pn.spr.pa) : nv(L.spreadHomeOdds, L.spreadAwayOdds), pinSp ? nv(pn.spr.pa, pn.spr.ph) : nv(L.spreadAwayOdds, L.spreadHomeOdds)];
     const cal = M.calAdj(`${ctx.sp || ctx.name}|game`), spN = ctx.sp || ctx.name, ea = M.EARLY[spN];
     const pinSrc = [!!(pn.h && pn.a), !!(pn.h && pn.a), !!pinSp, !!pinSp];
-    opts.forEach((o, i) => { o.pm = o.p; o.mk = mk[i]; o.pin = pinSrc[i]; if (mk[i] != null) o.p = 0.5 * o.p + 0.5 * mk[i];
+    opts.forEach((o, i) => { o.pm = o.p; o.mk = mk[i]; o.pin = pinSrc[i]; if (mk[i] != null) o.p = M.PIN && o.pin ? mk[i] : 0.5 * o.p + 0.5 * mk[i];
       // Early payout (your books pay the moneyline as won if the lead reaches 20 in NBA / 17 in NFL): the extra chance it adds
       if (o.kind === "ml" && ea) { const mu = o.side === "H" ? margin : -margin, up = M.winOrLead(mu, ctx.sd, ea) - M.phi(mu / ctx.sd); o.early = +up.toFixed(3); o.p += up; }
-      o.p = clamp(o.p + cal, 0.02, 0.98); o.cal = cal; });
+      o.p = clamp(o.p + (M.PIN && o.pin ? 0 : cal), 0.02, 0.98); o.cal = M.PIN && o.pin ? 0 : cal; });
     const opts2 = opts.filter(o => o.price && (o.kind === "ml" || !isNaN(o.line))).map(o => ({...o, imp: 1 / o.price, e: o.p - 1 / o.price}));
     // Solid pick first: the most likely option (55%+) that also pays at least a little more than it should.
     // An underdog that only has value (wins less than 55%) is shown apart as a risky option, never as the pick.
@@ -194,7 +205,7 @@
     // NBA spreads out of the picks since Nov 11 (3/8 in the log, −2.5 u); the NBA moneyline stays (27/37)
     // Price vs Pinnacle (the sharpest book): when we have its line, the pick's price must be at least 97% of Pinnacle's fair price.
     // First week of the test (Nov 17-23, 248 game prices): paying 3%+ under fair lost 15%; at fair or above won.
-    const pinOk = o => !o.pin || o.mk == null || o.price * o.mk >= 0.97;
+    const pinOk = o => M.PIN ? !!o.pin && o.mk != null && o.price * o.mk >= M.PIN_MIN && o.pm >= o.mk - 0.08 : !o.pin || o.mk == null || o.price * o.mk >= 0.97;
     // NBA spreads (Nov 23 review of ~300 graded spreads): when the model sees a blowout well past a big line it fails (11% and 36%
     // with 65%+); small lines with a moderate lean held up. So: NBA spreads only under 7 points and with the model under 65%,
     // judged as their own type (NBA|game|sp7) instead of the old paused "all spreads".
@@ -202,7 +213,7 @@
     const gk = o => ctx.sp === "NBA" && o.kind === "sp" ? "NBA|game|sp7" : `${ctx.sp}|game|${o.kind}`;
     const pickable = opts2.filter(o => M.gateOn(gk(o)) && pinOk(o) && spOk(o));
     const solid = pickable.filter(o => o.p >= 0.60 && o.e >= -0.02).sort((a, b) => b.p - a.p)[0];
-    const value = solid ? null : opts2.filter(o => o.p < 0.60 && o.e >= 0.04).sort((a, b) => b.e - a.e)[0] || null;
+    const value = solid ? null : opts2.filter(o => o.p < 0.60 && o.e >= 0.04 && (!M.PIN || pinOk(o))).sort((a, b) => b.e - a.e)[0] || null;
     // No solid one: the pick of the game is the most likely option (62%+) that only costs the book's usual commission, as long as
     // our model does not see it clearly below the book (8+ points) — same idea as soccer's "fair" tier, so every game can have a pick
     const fair = solid ? null : pickable.filter(o => o.p >= 0.62 && o.mk != null && o.price * o.mk >= 0.93 && o.pm >= o.mk - 0.08).sort((a, b) => b.p - a.p)[0] || null;
@@ -210,7 +221,7 @@
     // It is a "trend" pick, not a value one: e.g. a 1.57 favorite at 58%, or an underdog +5.5 when we see a closer game than the book
     const prob = solid || fair ? null : pickable.filter(o => o.p >= 0.53 && o.mk != null && o.pm >= o.mk - 0.03 && o.price * o.mk >= 0.9).sort((a, b) => b.p - a.p)[0] || null;
     // Clear favourite at a fair price (the book gives it 70%+ and pays at least 95% of fair): a pick even if our model sees less (Nov 25)
-    const likely = solid || fair || prob ? null : opts2.filter(o => o.kind === "ml" && o.mk != null && o.mk >= 0.70 && o.price * o.mk >= 0.95 && M.gateOn(gk(o))).sort((a, b) => b.mk - a.mk)[0] || null;
+    const likely = solid || fair || prob ? null : opts2.filter(o => o.kind === "ml" && o.mk != null && o.mk >= 0.70 && o.price * o.mk >= 0.95 && M.gateOn(gk(o)) && (!M.PIN || pinOk(o))).sort((a, b) => b.mk - a.mk)[0] || null;
     // Still nothing: the most likely side at a fair price where our model is not clearly against the book ("reading" pick, small stake)
     const read = solid || fair || prob || likely ? null : pickable.filter(o => o.p >= 0.52 && o.mk != null && o.pm >= o.mk - 0.05 && o.pm - o.mk <= 0.10 && o.price * o.mk >= 0.94).sort((a, b) => b.p - a.p)[0] || null;
     const best = solid || fair || prob || likely || read || opts2.slice().sort((a, b) => b.e - a.e)[0];
@@ -321,7 +332,8 @@
       // Model weight vs the market: lower in Champions, where teams come from leagues of very different level
       const wM = (M.UEFA.has(g.lg) || M.NAT.has(g.lg) || M.CUPS.has(g.lg)) ? M.SOC.wCL : M.SOC.w;
       const cal0 = M.calAdj("SOC|soc");
-      const add = o => { const cal = M.CALIB["SOC|" + o.k] != null ? M.CALIB["SOC|" + o.k] : cal0, blend = clamp((o.mk != null ? wM * o.pm + (1 - wM) * o.mk : 0.5 + (o.pm - 0.5) * 0.7) + cal, 0.02, 0.98); cands.push({g: g.id, ...o, pr: +blend.toFixed(3), imp: o.p ? +(1 / o.p).toFixed(3) : null, e: o.p ? +(blend - 1 / o.p).toFixed(3) : null, cal, ucl: M.UEFA.has(g.lg) ? 1 : 0, al: M.socAligned(o, M.socFav(L)) ? 1 : 0, thin: Math.min(H.n, A.n) < 6 ? 1 : 0, gap: o.mk != null ? +(o.pm - o.mk).toFixed(3) : null}); };
+      const add = o => { if (pn && ["1x2", "dc"].includes(o.k) && o.mk != null) o.pin = +(o.mk - (o.early || 0)).toFixed(4);
+        const cal = M.CALIB["SOC|" + o.k] != null ? M.CALIB["SOC|" + o.k] : cal0, blend = o.pin != null && M.PIN ? o.pin : clamp((o.mk != null ? wM * o.pm + (1 - wM) * o.mk : 0.5 + (o.pm - 0.5) * 0.7) + cal, 0.02, 0.98); cands.push({g: g.id, ...o, pr: +blend.toFixed(3), imp: o.p ? +(1 / o.p).toFixed(3) : null, e: o.p ? +(blend - 1 / o.p).toFixed(3) : null, cal, ucl: M.UEFA.has(g.lg) ? 1 : 0, al: M.socAligned(o, M.socFav(L)) ? 1 : 0, thin: Math.min(H.n, A.n) < 6 ? 1 : 0, gap: o.mk != null ? +(o.pm - o.mk).toFixed(3) : null}); };
       const hN = g.home.abbr, aN = g.away.abbr;
       // Early payout (2 goals up = won): the extra chance over just winning, from the book-anchored expected goals
       const upE = (a, b) => mkL ? Math.max(0, M.winOrUp(a, b, M.EARLY.SOC) - M.winOrUp(a, b, 99)) : 0, eH = mkL ? upE(mkL.h, mkL.a) : 0, eA = mkL ? upE(mkL.a, mkL.h) : 0;
@@ -403,7 +415,8 @@
   // Soccer picks need support too: priced ones must hit at least 52% (value alone is not enough)
   // Our model far ABOVE the book (8+ points) is a warning, not support: the book usually knows something we do not
   // Soccer totals and half-time double chance out since Nov 10 (5/13 and 1/4 in the log)
-  M.socOk = c => M.gateOn(M.socGK(c)) && !c.thin && c.al !== 0 && (c.gap == null || (c.gap >= -M.SOC.gap && c.gap <= M.SOC.hi)) && (c.p ? (c.p >= M.SOC.minP && c.e >= M.SOC.eMin && c.pr >= M.SOC.minPr) : (c.pr >= 0.62 && c.pr <= 0.75));
+  M.pinPass = c => c.pin != null && c.p && !c.est && c.p >= 1.25 && c.pin >= 0.45 && c.p * c.pin >= M.PIN_MIN && (c.pm == null || c.pm >= c.pin - 0.08);
+  M.socOk = c => M.PIN ? M.pinPass(c) : M.gateOn(M.socGK(c)) && !c.thin && c.al !== 0 && (c.gap == null || (c.gap >= -M.SOC.gap && c.gap <= M.SOC.hi)) && (c.p ? (c.p >= M.SOC.minP && c.e >= M.SOC.eMin && c.pr >= M.SOC.minPr) : (c.pr >= 0.62 && c.pr <= 0.75));
   // Ranked by probability; value adds at most 5 points, and picks without a price start a bit lower
   M.socScore = c => c.pr + (c.p ? 0 : -0.03);
   // Top lists only take picks with a price in hand (real or estimated)
@@ -526,6 +539,8 @@
     const ok = c => ["1x2", "hc", "tt"].includes(c.k) && c.p && c.p >= 1.1 && c.mk != null && c.mk >= 0.75 && c.p * c.mk >= 0.95 && !(c.sup != null && c.sup < 0.6) && !c.thin;
     return cands.filter(ok).sort((a, b) => b.mk - a.mk)[0] || null; };
   M.socGamePicks = (cands, gi, max = 3) => {
+    // Pinnacle mode: the market (1X2 / double chance) that pays more than Pinnacle's fair price, the most likely first; one per match
+    if (M.PIN) return cands.filter(M.pinPass).sort((a, b) => b.pr - a.pr).slice(0, 1).map(c => ({c, tier: "pin"}));
     const all0 = cands;
     // Paused types only show when this match backs them strongly (M.matchBacked); a match that contradicts a pick drops it
     cands = cands.filter(c => (M.gateOn(M.socGK(c)) || M.matchBacked(c)) && !(c.sup != null && c.sup < 0.5));
@@ -544,14 +559,14 @@
     return out; };
   // 🛡️ Safest picks: only low-risk markets (double chance, a team scoring / a team under its goal line), 72%+, our model and the
   // book within 4 points (nobody "sees more"), full history of both teams and no real substitutes on the side the pick depends on
-  M.socSafe = (cands, gi, g) => { if (!gi || !gi.H || !gi.A || Math.min(gi.H.n, gi.A.n) < 6) return []; cands = cands.filter(c => M.gateOn(M.socGK(c)));
+  M.socSafe = (cands, gi, g) => { if (M.PIN) return []; if (!gi || !gi.H || !gi.A || Math.min(gi.H.n, gi.A.n) < 6) return []; cands = cands.filter(c => M.gateOn(M.socGK(c)));
     const subs = k => { const x = g && g.xi && g.xi[k]; return x ? x.miss.length - (x.depth || 0) : 0; }, fav = gi.fav;
     // Since Nov 10: at 1.18-1.29 a pick must hit 80%+ to win money and they were hitting 75%: only 1.30+ or a very high estimate (78%+)
     return cands.filter(c => c.p && c.p >= 1.18 && c.pr >= 0.72 && (c.p >= 1.3 || c.pr >= 0.78) && c.mk != null && Math.abs(c.pm - c.mk) <= 0.04 && !c.thin && c.al !== 0 && M.socAligned(c, fav) &&
       ((c.k === "dc" && subs(c.side === "1X" ? "h" : "a") < 3) || (c.k === "tt" && ((c.side === "U" && subs(c.team === "H" ? "h" : "a") < 6) || (c.side === "O" && c.line === 0.5 && subs(c.team === "H" ? "h" : "a") < 3)))))
       .sort((a, b) => b.pr - a.pr).slice(0, 1); };
   // NBA: unders of main-role players, 66%+, model and book within 5 points, not questionable, the usual (median) well under the line
-  M.nbaSafe = (cands) => cands.filter(c => c.p && c.s === "under" && c.role !== 0 && !c.q && !c.out && c.pr >= 0.66 && c.pm != null && c.mkB != null && Math.abs(c.pm - c.mkB) <= 0.05 && c.md10 != null && c.md10 <= c.l - Math.max(0.5, c.l * 0.12))
+  M.nbaSafe = (cands) => M.PIN ? [] : cands.filter(c => c.p && c.s === "under" && c.role !== 0 && !c.q && !c.out && c.pr >= 0.66 && c.pm != null && c.mkB != null && Math.abs(c.pm - c.mkB) <= 0.05 && c.md10 != null && c.md10 <= c.l - Math.max(0.5, c.l * 0.12))
     .sort((a, b) => b.pr - a.pr);
   // Best 2- and 3-leg parlays from the safest picks (different games): highest chance that all legs hit
   M.safeParlays = list => { const out = [], L = list.slice(0, 8);

@@ -54,12 +54,18 @@ if (runSgo && key) {
   for (const g of soc.games) { const o = og.get(g.id); if (o) { if (o.btts) g.btts = o.btts; if (o.corn) g.corn = o.corn; } }
 }
 
-// The Odds API: Pinnacle (sharp book) as the market reference + best price among books. Once per Mexico City day
-// (free plan: 500 credits a month); the other builds carry yesterday's prices onto the same games.
-{ const oKey = process.env.ODDS_API_KEY, runOdds = oKey && (process.env.RUN_ODDS === "1" || dloc(prev.oddsAt || "2000-01-01T00:00:00Z", "America/Mexico_City") !== today0);
-  if (runOdds) { const r = await step("OddsAPI", () => oddsApi(oKey, {nba, nfl, soc}, now), null); if (r) { log("OddsAPI", JSON.stringify(r)); prev.oddsAtNew = now.toISOString(); } }
-  else { for (const [cur, old] of [[nba, prev.nba], [nfl, prev.nfl], [soc, prev.soc]]) { const og = new Map(((old || {}).games || []).map(g => [g.id, g]));
-    for (const g of cur.games) { const o = og.get(g.id); if (o && o.pin) { g.pin = o.pin; g.best = o.best; } } } } }
+// The Odds API: Pinnacle (sharp book) is the reference price for every pick (Dec 4: picks need Pinnacle).
+// Free plan, 500 credits a month: a full pass on the first build of each Mexico City day, plus one pre-game pass
+// (only the leagues with a game in the next 4 hours) when the last pass is 3+ hours old and credits allow.
+{ for (const [cur, old] of [[nba, prev.nba], [nfl, prev.nfl], [soc, prev.soc]]) { const og = new Map(((old || {}).games || []).map(g => [g.id, g]));
+    for (const g of cur.games) { const o = og.get(g.id); if (o && o.pin) { g.pin = o.pin; g.best = o.best; g.pinAt = o.pinAt; } } }
+  const oKey = process.env.ODDS_API_KEY, last = prev.oddsAt || "2000-01-01T00:00:00Z", fresh = process.env.RUN_ODDS === "1" || dloc(last, "America/Mexico_City") !== today0;
+  const pre = prev.oddsPre || {}, preDone = pre.day === today0 ? pre.n : 0, left = Number(prev.oddsLeft || 500);
+  const soon = g => { const t = new Date(g.date) - now; return t > 0 && t < 4 * 36e5; };
+  const anySoon = [nba, nfl, soc].some(x => (x.games || []).some(soon));
+  const preRun = !fresh && anySoon && preDone < 1 && left > 120 && now - new Date(last) > 3 * 36e5;
+  if (oKey && (fresh || preRun)) { const r = await step("OddsAPI", () => oddsApi(oKey, {nba, nfl, soc}, now, preRun ? soon : null), null);
+    if (r) { log("OddsAPI", JSON.stringify({...r, pre: preRun})); prev.oddsAtNew = now.toISOString(); prev.oddsLeftNew = r.left; if (preRun) prev.oddsPreNew = {day: today0, n: preDone + 1}; } } }
 
 // Calibration from EVERY graded candidate of the last 30 days (not only the recommended picks: a much bigger, unbiased sample).
 // Only the candidates that are realistic picks count (55%+ and with a price), raw probability vs what really hit.
@@ -103,7 +109,7 @@ for (const g of soc.games) { const L = g.lines || {}; if (!L.mlHome) continue; c
 for (const k of Object.keys(open)) if (!seenK.has(k) && now - new Date(open[k].at) > 2 * 864e5) delete open[k];
 write("open.json", open);
 
-const latest = {generatedAt: now.toISOString(), calib: M.CALIB, learn: learned, gates: M.GATES, gateLog, sgoAt: runSgo && key ? now.toISOString() : prev.sgoAt, oddsAt: prev.oddsAtNew || prev.oddsAt, nba, nfl, soc};
+const latest = {generatedAt: now.toISOString(), calib: M.CALIB, learn: learned, gates: M.GATES, gateLog, sgoAt: runSgo && key ? now.toISOString() : prev.sgoAt, oddsAt: prev.oddsAtNew || prev.oddsAt, oddsLeft: prev.oddsLeftNew || prev.oddsLeft, oddsPre: prev.oddsPreNew || prev.oddsPre, nba, nfl, soc};
 write("latest.json", latest);
 log("latest.json", (JSON.stringify(latest).length / 1024).toFixed(0) + " KB", `NBA ${nba.games.length} games/${nba.cands.length} props · NFL ${nfl.games.length}/${nfl.cands.length} · soccer ${soc.games.length}`);
 
