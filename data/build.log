@@ -1,20 +1,14 @@
-[6s] NBA ok
-[14s] NFL ok
+[5s] NBA ok
+[13s] NFL ok
 fotmob historial: 0 de 12 equipos con poco historial: 
-fotmob xG: 0 de 117 equipos
-fotmob partido a partido: 40 equipos con xG de sus últimos partidos
-[286s] Soccer ok
-[289s] SGO NFL ok
-[289s] SGO NFL priced 193
-[290s] SGO UCL ok
-[290s] SGO UCL matched 14
-[291s] OddsAPI ok
-[291s] OddsAPI {"calls":8,"left":"450","pre":false}
-[291s] gates SOC|dc, SOC|pshot, NBA|3PM|under, SOC|tot, SOC|tt|O, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
-[291s] calibración {"_n":7673,"NBA|prop|over":0.013,"NBA|prop|under":-0.002,"NBA|game":-0.047,"NFL|prop|over":-0.018,"NFL|prop|under":-0.024,"NFL|game":0.028,"SOC|soc":-0.036,"SOC|1x2":0.016,"SOC|dc":0.014,"SOC|hc":0.018,"SOC|dc1h":0,"SOC|tot":0.013,"SOC|tt":0.02,"SOC|tc":-0.069,"SOC|pshot":-0.08,"SOC|btts":-0.028,"SOC|psot":-0.057,"SOC|cor":0.05,"SOC|pgoal":-0.021}
-[291s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":1064},"NFL":{"w":0.56,"raw":0.65,"n":186}}
-[291s] latest.json 772 KB NBA 2 games/24 props · NFL 13/193 · soccer 69
-[292s] candidatos guardados 3380
-[292s] grade 2026-12-05 ok
-[294s] bot.json ok
-[294s] done
+fotmob xG: 0 de 112 equipos
+fotmob partido a partido: 18 equipos con xG de sus últimos partidos
+[284s] Soccer ok
+[284s] gates SOC|dc, SOC|pshot, NBA|3PM|under, SOC|tot, SOC|tt|O, NBA|REB|over, NBA|3PM|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
+[284s] calibración {"_n":7673,"NBA|prop|over":0.013,"NBA|prop|under":-0.002,"NBA|game":-0.047,"NFL|prop|over":-0.018,"NFL|prop|under":-0.024,"NFL|game":0.028,"SOC|soc":-0.036,"SOC|1x2":0.016,"SOC|dc":0.014,"SOC|hc":0.018,"SOC|dc1h":0,"SOC|tot":0.013,"SOC|tt":0.02,"SOC|tc":-0.069,"SOC|pshot":-0.08,"SOC|btts":-0.028,"SOC|psot":-0.057,"SOC|cor":0.05,"SOC|pgoal":-0.021}
+[284s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":1064},"NFL":{"w":0.56,"raw":0.65,"n":186}}
+[284s] latest.json 729 KB NBA 2 games/24 props · NFL 13/197 · soccer 65
+[285s] candidatos guardados 3002
+[285s] grade 2026-12-05 ok
+[287s] bot.json ok
+[287s] done
