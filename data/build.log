@@ -1,21 +1,20 @@
 [0s] NBA ok
-[6s] NFL ok
-fotmob historial: 0 de 9 equipos con poco historial: 
-fotmob xG: 0 de 129 equipos
+[14s] NFL ok
+fotmob historial: 0 de 7 equipos con poco historial: 
+fotmob xG: 0 de 127 equipos
 fotmob partido a partido: 17 equipos con xG de sus últimos partidos
-[259s] Soccer ok
-[261s] SGO NFL ok
-[261s] SGO NFL priced 183
-[262s] SGO UCL ok
-[262s] SGO UCL matched 7
-[263s] OddsAPI ok
-[263s] OddsAPI {"calls":8,"left":"396","pre":false}
-[263s] gates SOC|dc, SOC|1x2, SOC|up1, NBA|game|ml, SOC|pshot, NBA|3PM|under, SOC|tt|O, NBA|REB|over, NBA|game|sp, NBA|AST|over, NFL|prop, SOC|dc1h cambios: 
-[263s] calibración {"_n":7148,"NBA|prop|over":0.022,"NBA|prop|under":0,"NBA|game":-0.05,"NFL|prop|over":-0.033,"NFL|prop|under":-0.038,"NFL|game":-0.011,"SOC|soc":-0.044,"SOC|dc":0.009,"SOC|dc1h":-0.019,"SOC|tt":0.016,"SOC|tc":-0.047,"SOC|psot":-0.066,"SOC|pshot":-0.08,"SOC|btts":-0.015,"SOC|1x2":-0.005,"SOC|tot":0.021,"SOC|hc":0.023,"SOC|cor":0.019,"SOC|pgoal":0}
-[263s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":921},"NFL":{"w":0.6,"raw":0.75,"n":188}}
-[263s] latest.json 815 KB NBA 0 games/0 props · NFL 15/184 · soccer 78
-[265s] grade all 2026-12-08 ok
-[265s] candidatos guardados 4423
-[265s] grade 2026-12-09 ok
-[267s] bot.json ok
-[267s] done
+[300s] Soccer ok
+[302s] SGO NFL ok
+[302s] SGO NFL priced 189
+[304s] SGO UCL ok
+[304s] SGO UCL matched 6
+[304s] OddsAPI ok
+[304s] OddsAPI {"calls":1,"left":"395","pre":true}
+[304s] gates SOC|dc, SOC|1x2, SOC|up1, NBA|game|ml, SOC|pshot, NBA|3PM|under, SOC|tt|O, NBA|REB|over, NBA|game|sp, SOC|dc1h, NFL|prop, NBA|AST|over cambios: 
+[304s] calibración {"_n":7370,"NBA|prop|over":0.024,"NBA|prop|under":0.004,"NBA|game":-0.05,"NFL|prop|over":-0.033,"NFL|prop|under":-0.038,"NFL|game":-0.01,"SOC|soc":-0.043,"SOC|dc":0.011,"SOC|dc1h":-0.02,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.064,"SOC|pshot":-0.08,"SOC|btts":-0.006,"SOC|1x2":-0.009,"SOC|hc":0.031,"SOC|tot":0.021,"SOC|cor":0.033,"SOC|pgoal":-0.008}
+[304s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":947},"NFL":{"w":0.6,"raw":0.75,"n":188}}
+[304s] latest.json 863 KB NBA 0 games/0 props · NFL 15/190 · soccer 75
+[306s] candidatos guardados 4696
+[306s] grade 2026-12-09 ok
+[308s] bot.json ok
+[308s] done
