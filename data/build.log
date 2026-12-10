@@ -1,20 +1,14 @@
 [0s] NBA ok
-[14s] NFL ok
+[8s] NFL ok
 fotmob historial: 0 de 7 equipos con poco historial: 
-fotmob xG: 0 de 127 equipos
+fotmob xG: 0 de 122 equipos
 fotmob partido a partido: 17 equipos con xG de sus últimos partidos
-[300s] Soccer ok
-[302s] SGO NFL ok
-[302s] SGO NFL priced 189
-[304s] SGO UCL ok
-[304s] SGO UCL matched 6
-[304s] OddsAPI ok
-[304s] OddsAPI {"calls":1,"left":"395","pre":true}
-[304s] gates SOC|dc, SOC|1x2, SOC|up1, NBA|game|ml, SOC|pshot, NBA|3PM|under, SOC|tt|O, NBA|REB|over, NBA|game|sp, SOC|dc1h, NFL|prop, NBA|AST|over cambios: 
-[304s] calibración {"_n":7370,"NBA|prop|over":0.024,"NBA|prop|under":0.004,"NBA|game":-0.05,"NFL|prop|over":-0.033,"NFL|prop|under":-0.038,"NFL|game":-0.01,"SOC|soc":-0.043,"SOC|dc":0.011,"SOC|dc1h":-0.02,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.064,"SOC|pshot":-0.08,"SOC|btts":-0.006,"SOC|1x2":-0.009,"SOC|hc":0.031,"SOC|tot":0.021,"SOC|cor":0.033,"SOC|pgoal":-0.008}
-[304s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":947},"NFL":{"w":0.6,"raw":0.75,"n":188}}
-[304s] latest.json 863 KB NBA 0 games/0 props · NFL 15/190 · soccer 75
-[306s] candidatos guardados 4696
-[306s] grade 2026-12-09 ok
-[308s] bot.json ok
-[308s] done
+[286s] Soccer ok
+[286s] gates SOC|dc, SOC|1x2, SOC|up1, NBA|game|ml, SOC|pshot, NBA|3PM|under, SOC|tt|O, NBA|REB|over, NBA|game|sp, SOC|dc1h, NFL|prop, NBA|AST|over cambios: 
+[286s] calibración {"_n":7370,"NBA|prop|over":0.024,"NBA|prop|under":0.004,"NBA|game":-0.05,"NFL|prop|over":-0.033,"NFL|prop|under":-0.038,"NFL|game":-0.01,"SOC|soc":-0.043,"SOC|dc":0.011,"SOC|dc1h":-0.02,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.064,"SOC|pshot":-0.08,"SOC|btts":-0.006,"SOC|1x2":-0.009,"SOC|hc":0.031,"SOC|tot":0.021,"SOC|cor":0.033,"SOC|pgoal":-0.008}
+[286s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":947},"NFL":{"w":0.6,"raw":0.75,"n":188}}
+[286s] latest.json 829 KB NBA 0 games/0 props · NFL 15/215 · soccer 68
+[288s] candidatos guardados 4148
+[288s] grade 2026-12-09 ok
+[290s] bot.json ok
+[290s] done
