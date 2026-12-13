@@ -1,20 +1,14 @@
-[10s] NBA ok
-[42s] NFL ok
+[8s] NBA ok
+[17s] NFL ok
 fotmob historial: 0 de 3 equipos con poco historial: 
-fotmob xG: 0 de 60 equipos
+fotmob xG: 0 de 48 equipos
 fotmob partido a partido: 19 equipos con xG de sus últimos partidos
-[330s] Soccer ok
-[334s] SGO NFL ok
-[334s] SGO NFL priced 219
-[334s] SGO UCL ok
-[334s] SGO UCL matched 0
-[335s] OddsAPI ok
-[335s] OddsAPI {"calls":4,"left":"359","pre":true}
-[335s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|ml, SOC|psot, SOC|pshot, SOC|tt|O, NBA|AST|over, SOC|dc1h, NBA|REB|over, NFL|prop, NBA|game|sp cambios: 
-[335s] calibración {"_n":7792,"NBA|prop|over":0.022,"NBA|prop|under":0.013,"NBA|game":-0.05,"NFL|prop|over":-0.031,"NFL|prop|under":-0.047,"NFL|game":-0.013,"SOC|soc":-0.045,"SOC|dc":0.011,"SOC|dc1h":-0.025,"SOC|tt":0.015,"SOC|tc":-0.047,"SOC|pshot":-0.08,"SOC|tot":0.01,"SOC|psot":-0.069,"SOC|btts":-0.002,"SOC|1x2":-0.01,"SOC|hc":0.033,"SOC|cor":0.034,"SOC|pgoal":-0.014}
-[335s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":866},"NFL":{"w":0.62,"raw":0.8,"n":191}}
-[335s] latest.json 835 KB NBA 8 games/96 props · NFL 14/220 · soccer 30
-[335s] candidatos guardados 2507
-[336s] grade 2026-12-12 ok
-[336s] bot.json ok
-[336s] done
+[296s] Soccer ok
+[296s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|ml, SOC|psot, SOC|pshot, SOC|tt|O, NBA|AST|over, SOC|dc1h, NBA|REB|over, NFL|prop, NBA|game|sp cambios: 
+[296s] calibración {"_n":7792,"NBA|prop|over":0.022,"NBA|prop|under":0.013,"NBA|game":-0.05,"NFL|prop|over":-0.031,"NFL|prop|under":-0.047,"NFL|game":-0.013,"SOC|soc":-0.045,"SOC|dc":0.011,"SOC|dc1h":-0.025,"SOC|tt":0.015,"SOC|tc":-0.047,"SOC|pshot":-0.08,"SOC|tot":0.01,"SOC|psot":-0.069,"SOC|btts":-0.002,"SOC|1x2":-0.01,"SOC|hc":0.033,"SOC|cor":0.034,"SOC|pgoal":-0.014}
+[296s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":866},"NFL":{"w":0.62,"raw":0.8,"n":191}}
+[296s] latest.json 720 KB NBA 6 games/76 props · NFL 14/224 · soccer 24
+[297s] candidatos guardados 1933
+[297s] grade 2026-12-12 ok
+[297s] bot.json ok
+[297s] done
