@@ -74,6 +74,11 @@
   // Pinnacle's price (the usual books only as a sanity check: 90%+ of fair), and the app tells you the minimum Stake must
   // pay (Pinnacle fair + 2%). The bet only exists if Stake pays that.
   M.PIN_MIN = 0.9; M.PIN_PAY = 1.02;
+  // Dec 14, simple mode (what Marcelo wants): one pick per match, the most likely outcome by the market's own no-vig
+  // probability (Pinnacle when we have it, DraftKings otherwise) among prices of 1.25+ (1.30 in NBA / NFL). No price
+  // rules to check by hand. It predicts as well as the market does; it does not promise to beat it. 1 Up is out (its
+  // formula said 80% and hit 66% in Dec 5-13).
+  M.SIMPLE = true;
   // Soccer team goals split by side: unders held +3% in both halves of the log, "team scores" (overs) lost (Nov 23 review)
   M.socGK = c => c.k === "tt" ? `SOC|tt|${c.side}` : `SOC|${c.k}`;
   M.gateKey = (c, sport) => sport === "SOC" ? M.socGK(c) : c.kind === "game" || c.bet ? `${sport}|game|${c.bet || c.kind}` : sport === "NFL" ? "NFL|prop" : `${sport}|${c.m}|${c.s}`;
@@ -194,10 +199,10 @@
       pinSp ? nv(pn.spr.ph, pn.spr.pa) : nv(L.spreadHomeOdds, L.spreadAwayOdds), pinSp ? nv(pn.spr.pa, pn.spr.ph) : nv(L.spreadAwayOdds, L.spreadHomeOdds)];
     const cal = M.calAdj(`${ctx.sp || ctx.name}|game`), spN = ctx.sp || ctx.name, ea = M.EARLY[spN];
     const pinSrc = [!!(pn.h && pn.a), !!(pn.h && pn.a), !!pinSp, !!pinSp];
-    opts.forEach((o, i) => { o.pm = o.p; o.mk = mk[i]; o.pin = pinSrc[i]; if (mk[i] != null) o.p = M.PIN && o.pin ? mk[i] : 0.5 * o.p + 0.5 * mk[i];
+    opts.forEach((o, i) => { o.pm = o.p; o.mk = mk[i]; o.pin = pinSrc[i]; if (mk[i] != null) o.p = M.SIMPLE || (M.PIN && o.pin) ? mk[i] : 0.5 * o.p + 0.5 * mk[i];
       // Early payout (your books pay the moneyline as won if the lead reaches 20 in NBA / 17 in NFL): the extra chance it adds
       if (o.kind === "ml" && ea) { const mu = o.side === "H" ? margin : -margin, up = M.winOrLead(mu, ctx.sd, ea) - M.phi(mu / ctx.sd); o.early = +up.toFixed(3); o.p += up; }
-      o.p = clamp(o.p + (M.PIN && o.pin ? 0 : cal), 0.02, 0.98); o.cal = M.PIN && o.pin ? 0 : cal; });
+      const nocal = M.SIMPLE ? mk[i] != null : M.PIN && o.pin; o.p = clamp(o.p + (nocal ? 0 : cal), 0.02, 0.98); o.cal = nocal ? 0 : cal; });
     const opts2 = opts.filter(o => o.price && (o.kind === "ml" || !isNaN(o.line))).map(o => ({...o, imp: 1 / o.price, e: o.p - 1 / o.price}));
     // Solid pick first: the most likely option (55%+) that also pays at least a little more than it should.
     // An underdog that only has value (wins less than 55%) is shown apart as a risky option, never as the pick.
@@ -225,6 +230,8 @@
     // Still nothing: the most likely side at a fair price where our model is not clearly against the book ("reading" pick, small stake)
     const read = solid || fair || prob || likely ? null : pickable.filter(o => o.p >= 0.52 && o.mk != null && o.pm >= o.mk - 0.05 && o.pm - o.mk <= 0.10 && o.price * o.mk >= 0.94).sort((a, b) => b.p - a.p)[0] || null;
     const best = solid || fair || prob || likely || read || opts2.slice().sort((a, b) => b.e - a.e)[0];
+    if (M.SIMPLE) { const sb = opts2.filter(o => o.mk != null && o.price >= 1.30).sort((a, b) => b.p - a.p)[0] || null, t = M.totalModel(g, ctx, H, A);
+      return {H, A, margin, opts: opts2, best: sb, play: !!sb, tier: sb ? "solid" : null, value: null, tot: t ? {...t, play: false} : t}; }
     return {H, A, margin, opts: opts2, best, play: !!(solid || fair || prob || likely || read), tier: solid ? "solid" : fair ? "fair" : prob ? "prob" : likely ? "likely" : read ? "read" : null, value: fair || prob ? null : value, tot: (t => { if (t && !M.gateOn(`${ctx.sp}|game|tot`)) t.play = false; return t; })(M.totalModel(g, ctx, H, A))};
   };
 
@@ -416,7 +423,7 @@
   // Our model far ABOVE the book (8+ points) is a warning, not support: the book usually knows something we do not
   // Soccer totals and half-time double chance out since Nov 10 (5/13 and 1/4 in the log)
   M.pinPass = c => c.pin != null && c.p && !c.est && c.p >= 1.25 && c.pin >= 0.45 && c.p * c.pin >= M.PIN_MIN && (c.pm == null || c.pm >= c.pin - 0.08);
-  M.socOk = c => M.PIN ? M.pinPass(c) : M.gateOn(M.socGK(c)) && !c.thin && c.al !== 0 && (c.gap == null || (c.gap >= -M.SOC.gap && c.gap <= M.SOC.hi)) && (c.p ? (c.p >= M.SOC.minP && c.e >= M.SOC.eMin && c.pr >= M.SOC.minPr) : (c.pr >= 0.62 && c.pr <= 0.75));
+  M.socOk = c => M.SIMPLE ? ["1x2", "dc"].includes(c.k) && c.p >= 1.25 && !c.est : M.PIN ? M.pinPass(c) : M.gateOn(M.socGK(c)) && !c.thin && c.al !== 0 && (c.gap == null || (c.gap >= -M.SOC.gap && c.gap <= M.SOC.hi)) && (c.p ? (c.p >= M.SOC.minP && c.e >= M.SOC.eMin && c.pr >= M.SOC.minPr) : (c.pr >= 0.62 && c.pr <= 0.75));
   // Ranked by probability; value adds at most 5 points, and picks without a price start a bit lower
   M.socScore = c => c.pr + (c.p ? 0 : -0.03);
   // Top lists only take picks with a price in hand (real or estimated)
@@ -542,6 +549,9 @@
     // Pinnacle mode: the market (1X2 / double chance) that pays more than Pinnacle's fair price, the most likely first; one per match
     // 1 Up too: its fair price comes from the goals Pinnacle's 1X2 (and the total) imply, with no weight for our model;
     // our model only has to not be clearly below it. Best of the two by probability.
+    if (M.SIMPLE) { const pp = c => c.pin != null ? c.pin : c.mk != null ? c.mk : c.pr;
+      const c = cands.filter(M.socOk).sort((a, b) => pp(b) - pp(a))[0]; if (c && c.pin == null && c.mk != null) c.pr = +c.mk.toFixed(3);
+      return c ? [{c, tier: "pin"}] : []; }
     if (M.PIN) { const c = cands.filter(M.pinPass).sort((a, b) => b.pr - a.pr)[0];
       let u = null; if (gi && gi.pin && gi.mkL && !(gi.H && gi.A && Math.min(gi.H.n, gi.A.n) < 6)) for (const sd of ["H", "A"]) {
         const pr = sd === "H" ? M.everAhead(gi.mkL.h, gi.mkL.a, 1) : M.everAhead(gi.mkL.a, gi.mkL.h, 1), pm = sd === "H" ? M.everAhead(gi.lh, gi.la, 1) : M.everAhead(gi.la, gi.lh, 1);
