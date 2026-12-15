@@ -124,7 +124,7 @@ svg text{font-family:var(--f-mono)}
 .fx-bh{display:flex;align-items:center;gap:8px}.fx-bh small{color:var(--fx-mut);flex:1;font-size:11.5px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.04em}
 .fx-bh b{font-family:var(--f-mono);font-size:30px;line-height:1;text-shadow:none}.fx-box.fa .fx-bh b{color:var(--fa)}.fx-box.fh .fx-bh b{color:var(--fh)}
 .fx-sq{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
-.fx-sq i{width:22px;height:22px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--line);animation:fxPop .3s ease backwards}
+.fx-sq i{width:22px;height:22px;border-radius:5px;border:1.5px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--muted);animation:fxPop .3s ease backwards}
 .fx-sq i::after{content:"✕"}.fx-sq i.w::after{content:"✓"}
 .fx-box.fa .fx-sq i.w{border-color:var(--fa);color:var(--fa);background:var(--fa-soft);box-shadow:none}
 .fx-box.fh .fx-sq i.w{border-color:var(--fh);color:var(--fh);background:var(--fh-soft);box-shadow:none}
@@ -142,8 +142,8 @@ svg text{font-family:var(--f-mono)}
 .fx-inj{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px}.fx-inj small{color:var(--fx-mut);margin-left:auto;font-size:11px;font-family:var(--f-mono)}
 .fx-inj span{font-family:var(--f-mono);font-size:10px;font-weight:700;padding:3px 6px;border-radius:5px;transform:rotate(-3deg)}
 .fx-inj .out{border:1.5px solid var(--fh);color:var(--fh);box-shadow:none}.fx-inj .dtd{border:1.5px solid var(--fy);color:var(--fy)}.fx-inj .back{border:1.5px solid var(--fa);color:var(--fa)}
-.fx-mg{display:flex;align-items:flex-end;gap:4px;height:56px;margin-top:10px}.fx-mg i{flex:1;border-radius:3px 3px 0 0;background:var(--line);transform-origin:bottom;animation:fxGrow .5s ease backwards}
-.fx-box.fa .fx-mg i.w{background:var(--fa);box-shadow:none}.fx-box.fh .fx-mg i.w{background:var(--fh);box-shadow:none}
+.fx-mg{display:flex;align-items:flex-end;gap:4px;height:56px;margin-top:10px}.fx-mg i{flex:1;border-radius:3px 3px 0 0;background:var(--muted);opacity:.4;transform-origin:bottom;animation:fxGrow .5s ease backwards}
+.fx-mg i.w{opacity:1}.fx-box.fa .fx-mg i.w{background:var(--fa);box-shadow:none}.fx-box.fh .fx-mg i.w{background:var(--fh);box-shadow:none}
 .fx-mg i:nth-child(2n){animation-delay:.06s}.fx-mg i:nth-child(3n){animation-delay:.12s}
 .fx-against{font-size:14px;margin-top:8px;line-height:1.45}
 .fx-intro{text-align:center;padding-top:14px}.fx-intro .lg{font-family:var(--f-mono);font-size:11px;color:var(--fy);letter-spacing:.1em}
@@ -161,6 +161,14 @@ svg text{font-family:var(--f-mono)}
 .fx-nav button:disabled{opacity:.25}
 .fx-pr{display:flex;gap:6px}.fx-pr i{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:grid;place-items:center;font-style:normal;font-size:10px;font-family:var(--f-mono);color:var(--fx-mut)}
 .fx-pr i.on{border-color:var(--fy);color:var(--bg);background:var(--fy);box-shadow:none}.fx-pr i.done{border-color:var(--fy);color:var(--fy)}
+.fx-zone{animation:fxZone .55s ease backwards}.fx-znum{animation:fxZn .45s ease backwards}
+@keyframes fxZone{from{opacity:0}to{opacity:1}}@keyframes fxZn{from{opacity:0;transform:translateY(1.5px)}to{opacity:1;transform:none}}
+.fx-zl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px;color:var(--fx-mut)}.fx-zl span{display:flex;align-items:center;gap:5px}
+.fx-zl i,.fx-zr i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}.fx-zl .v i,.fx-zr.v i{background:var(--good)}.fx-zl .w i,.fx-zr.w i{background:var(--warn);opacity:.7}.fx-zr.n i{background:var(--line)}
+.fx-zt{margin-top:8px;font-size:12.5px}.fx-zh,.fx-zr{display:grid;grid-template-columns:14px 1fr 40px 1.3fr;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.fx-zh{grid-template-columns:1fr 40px 1.3fr;border-top:0;color:var(--fx-mut);font-size:10.5px;font-family:var(--f-mono);text-transform:uppercase}.fx-zh b{font-weight:600;text-align:right}
+.fx-zr b{font-family:var(--f-mono);text-align:right;font-size:14px}.fx-zr small{color:var(--fx-mut);font-size:11.5px}.fx-zr em{font-style:normal;font-family:var(--f-mono)}
+.fx-zr.v em,.fx-zr.w em{color:var(--warn);font-weight:700}.fx-zr.v span{font-weight:700}
 .sxc{width:18px;height:18px;object-fit:contain;vertical-align:middle}
 .sxin{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -380,7 +388,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261215-1500";
+const APP_VERSION = "20261215-1545";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1257,19 +1265,25 @@ function fichaHtml(g) {
     const weak = d => Object.keys(ZN).filter(z => ZT[d.abbr].d[z] > (ZL[z] || 0) * 1.05);
     const share = (t, d) => { const o = ZT[t.abbr].o, tot = Object.keys(ZN).reduce((s, z) => s + o[z], 0) || 1; return Math.round(weak(d).reduce((s, z) => s + o[z], 0) / tot * 100); };
     const shA = share(A, H), shH = share(H, A); s2 = Math.abs(shA - shH) < 12 ? s2 : sideOf(shA > shH ? A : H); votes[1] = s2;
-    // Half court in feet: x 0-50 across, y from the baseline (-5.25) toward midcourt; rim at (25, 0)
-    const court = (t, d) => { const o = ZT[t.abbr].o, mx = Math.max(...Object.values(o)), wk = weak(d), c = `var(--${col(t)})`, dc = `var(--${col(d)})`, yb = 8.95;
-      const st = z => `fill="${c}" fill-opacity="${(0.07 + 0.43 * o[z] / mx).toFixed(2)}" stroke="${wk.includes(z) ? dc : "var(--line)"}" stroke-width="${wk.includes(z) ? 0.6 : 0.25}" ${wk.includes(z) ? 'stroke-dasharray="1.4 0.8"' : ""}`;
-      const two = `M3,-5.25 L3,${yb} A23.75,23.75 0 0 0 47,${yb} L47,-5.25 Z`;
-      const lbl = (z, x, y, txt) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="2.3" font-family="var(--f-mono)" fill="var(--ink)" font-weight="${wk.includes(z) ? 700 : 400}">${txt}${wk.includes(z) ? " ⚠" : ""}</text>`;
-      return `<svg viewBox="-0.5 -5.75 51 35" style="width:100%;display:block;margin-top:8px">
-        <rect x="0" y="-5.25" width="50" height="34" rx="1.5" ${st("AB")}/><rect x="0" y="-5.25" width="3" height="${yb + 5.25}" ${st("C3")}/><rect x="47" y="-5.25" width="3" height="${yb + 5.25}" ${st("C3")}/>
-        <path d="${two}" ${st("MR")}/><rect x="17" y="-5.25" width="16" height="19" ${st("PT")}/><path d="M21,0 A4,4 0 0 0 29,0 L29,-5.25 L21,-5.25 Z" ${st("RA")}/>
+    // Half court in feet: x 0-50 across, y from the baseline (-5.25) toward midcourt; rim at (25, 0). Regions do not overlap.
+    // Color = the matchup, not the team: green = they score a lot there AND the rival defends it badly; ochre = the rival
+    // defends it badly; plain = nothing special.
+    const zst = (t, d, z) => { const o = ZT[t.abbr].o[z], w = ZT[d.abbr].d[z] > (ZL[z] || 0) * 1.05; return w && o >= (ZL[z] || 0) * 0.95 ? "v" : w ? "w" : "n"; };
+    const court = (t, d) => { const o = ZT[t.abbr].o, yb = 8.95, k = {v: "var(--good)", w: "var(--warn)", n: "var(--muted)"}, fo = {v: 0.5, w: 0.25, n: 0.07};
+      const R = "M0,-5.25 H50 V28.75 H0 Z", P2 = `M3,-5.25 L3,${yb} A23.75,23.75 0 0 0 47,${yb} L47,-5.25 Z`, PA = "M17,-5.25 H33 V13.75 H17 Z", RA = "M21,-5.25 V0 A4,4 0 0 0 29,0 V-5.25 Z";
+      const C3 = `M0,-5.25 H3 V${yb} H0 Z M47,-5.25 H50 V${yb} H47 Z`;
+      const reg = (z, dd, n) => { const st = zst(t, d, z); return `<path class="fx-zone" style="animation-delay:${n * 0.18}s" d="${dd}" fill-rule="evenodd" fill="${k[st]}" fill-opacity="${fo[st]}" stroke="${st === "v" ? k.v : "var(--line)"}" stroke-width="${st === "v" ? 0.7 : 0.3}"/>`; };
+      const num = (z, x, y, nm, n) => `<g class="fx-znum" style="animation-delay:${0.25 + n * 0.18}s"><text x="${x}" y="${y}" text-anchor="middle" font-size="3.6" font-weight="700" font-family="var(--f-mono)" fill="var(--ink)">${o[z].toFixed(0)}</text>${nm ? `<text x="${x}" y="${y + 2.6}" text-anchor="middle" font-size="1.9" font-family="var(--f-body)" fill="var(--muted)">${nm}</text>` : ""}</g>`;
+      return `<svg viewBox="-0.5 -5.75 51 35" style="width:100%;display:block;margin-top:8px"><rect x="0" y="-5.25" width="50" height="34" rx="1.2" fill="var(--surface)"/>
+        ${reg("AB", R + " " + P2, 4)}${reg("C3", C3, 3)}${reg("MR", P2 + " " + PA, 2)}${reg("PT", PA + " " + RA, 1)}${reg("RA", RA, 0)}
         <line x1="22" y1="-1.25" x2="28" y2="-1.25" stroke="var(--ink)" stroke-width="0.4"/><circle cx="25" cy="0" r="0.75" fill="none" stroke="var(--ink)" stroke-width="0.35"/>
-        ${lbl("RA", 25, 3.1, o.RA.toFixed(0))}${lbl("PT", 25, 10, "Pintura " + o.PT.toFixed(0))}${lbl("MR", 25, 18.5, "Media " + o.MR.toFixed(0))}${lbl("AB", 25, 27, "Triple frontal " + o.AB.toFixed(0))}
-        ${lbl("C3", 6.6, -2.2, "Esq. " + o.C3.toFixed(0))}</svg>`; };
-    const card = (t, d, sh) => `<div class="fx-box ${col(t)}"><div class="fx-bh">${tag(t)}<small>de cada 100 puntos, salen de zonas donde ${esc(d.abbr)} defiende mal</small><b>${sh}</b></div>${court(t, d)}</div>`;
-    out += fxStep(2, "Dónde anota cada uno", card(A, H, shA) + card(H, A, shH) + `<small class="fx-sub">Zonas oficiales de la NBA; puntos por partido en cada una (últimos ${Math.min(ZT[A.abbr].n, ZT[H.abbr].n)} partidos). Más oscuro = anota más ahí. Línea punteada ⚠ = zona donde el rival recibe más que el promedio de la liga. "Esq." = los dos triples de esquina juntos.</small>` + rk(A, H) + rk(H, A), s2);
+        ${num("RA", 25, 3.9, "", 0)}${num("PT", 25, 10, "pintura", 1)}${num("MR", 25, 18.5, "media distancia", 2)}${num("C3", 1.5, 2, "", 3)}${num("AB", 6.5, 22, "triple frontal", 4)}</svg>`; };
+    const zrow = (t, d) => Object.keys(ZN).map(z => { const st = zst(t, d, z), dv = ZT[d.abbr].d[z] - (ZL[z] || 0);
+      return `<div class="fx-zr ${st}"><i></i><span>${ZN[z]}</span><b>${ZT[t.abbr].o[z].toFixed(0)}</b><small>${esc(d.abbr)} recibe ${ZT[d.abbr].d[z].toFixed(0)} <em>${dv >= 0 ? "+" : ""}${dv.toFixed(1)}</em></small></div>`; }).join("");
+    const card = (t, d, sh) => `<div class="fx-box ${col(t)}"><div class="fx-bh">${tag(t)}<small>de cada 100 puntos, salen de zonas donde ${esc(d.abbr)} defiende mal</small><b>${sh}</b></div>${court(t, d)}
+      <div class="fx-zl"><span class="v"><i></i>${esc(t.abbr)} anota mucho ahí y ${esc(d.abbr)} defiende mal</span><span class="w"><i></i>${esc(d.abbr)} defiende mal</span></div>
+      <div class="fx-zt"><div class="fx-zh"><span>Zona</span><b>${esc(t.abbr)} anota</b><small>${esc(d.abbr)} permite (vs prom.)</small></div>${zrow(t, d)}</div></div>`;
+    out += fxStep(2, "Dónde anota cada uno", card(A, H, shA) + card(H, A, shH) + `<small class="fx-sub">Zonas oficiales de la NBA. Los números son puntos por partido en cada zona (últimos ${Math.min(ZT[A.abbr].n, ZT[H.abbr].n)} partidos); el de la esquina suma las dos esquinas.</small>` + rk(A, H) + rk(H, A), s2);
   } else
   out += fxStep(2, "Ataque contra defensa", rk(A, H) + rk(H, A) + `<small class="fx-sub">${R.n > 10 ? `Ranking de la temporada entre los ${R.n} equipos` : `Ranking solo entre los equipos que juegan hoy (la tabla completa llega en la próxima actualización)`} (1° = el mejor).</small>`, s2);
   // 3) Form: point differential in the last 10 vs the season
