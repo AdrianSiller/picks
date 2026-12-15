@@ -1,20 +1,20 @@
-[2s] NBA ok
-[3s] NBA zonas ok
-[3s] NBA zonas {"new":0,"pending":0,"games":146,"teams":30}
-[4s] NFL ok
-[5s] NFL zonas ok
-[5s] NFL zonas 23601 jugadas
+[3s] NBA ok
+[5s] NBA zonas ok
+[5s] NBA zonas {"new":0,"pending":0,"games":146,"teams":30}
+[5s] NFL ok
 fotmob historial: 0 de 1 equipos con poco historial: 
 fotmob xG: 0 de 74 equipos
 fotmob partido a partido: 19 equipos con xG de sus últimos partidos
-[237s] Soccer ok
-[237s] OddsAPI ok
-[237s] OddsAPI {"calls":1,"left":"336","pre":true}
-[238s] gates SOC|1x2, SOC|dc, NBA|game|sp, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[238s] calibración {"_n":8256,"NBA|prop|over":0.037,"NBA|prop|under":0.007,"NBA|game":-0.05,"NFL|prop|over":-0.007,"NFL|prop|under":-0.033,"NFL|game":0,"SOC|soc":-0.046,"SOC|dc":0.008,"SOC|dc1h":-0.035,"SOC|tot":0.019,"SOC|tt":0.017,"SOC|tc":-0.049,"SOC|psot":-0.07,"SOC|pshot":-0.08,"SOC|btts":-0.012,"SOC|1x2":-0.025,"SOC|hc":0.021,"SOC|cor":0.032,"SOC|pgoal":-0.016}
-[238s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":923},"NFL":{"w":0.69,"raw":0.9,"n":281}}
-[238s] latest.json 403 KB NBA 2 games/22 props · NFL 0/0 · soccer 37
-[238s] candidatos guardados 1988
-[239s] grade 2026-12-15 ok
-[239s] bot.json ok
-[239s] done
+[247s] Soccer ok
+[247s] SGO NFL ok
+[247s] SGO NFL priced 0
+[247s] SGO UCL ok
+[247s] SGO UCL matched 0
+[247s] gates SOC|1x2, SOC|dc, NBA|game|sp, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[247s] calibración {"_n":8256,"NBA|prop|over":0.037,"NBA|prop|under":0.007,"NBA|game":-0.05,"NFL|prop|over":-0.007,"NFL|prop|under":-0.033,"NFL|game":0,"SOC|soc":-0.046,"SOC|dc":0.008,"SOC|dc1h":-0.035,"SOC|tot":0.019,"SOC|tt":0.017,"SOC|tc":-0.049,"SOC|psot":-0.07,"SOC|pshot":-0.08,"SOC|btts":-0.012,"SOC|1x2":-0.025,"SOC|hc":0.021,"SOC|cor":0.032,"SOC|pgoal":-0.016}
+[247s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":923},"NFL":{"w":0.69,"raw":0.9,"n":281}}
+[247s] latest.json 406 KB NBA 2 games/23 props · NFL 0/0 · soccer 37
+[248s] candidatos guardados 1989
+[248s] grade 2026-12-15 ok
+[249s] bot.json ok
+[249s] done
