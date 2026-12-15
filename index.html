@@ -172,6 +172,8 @@ svg text{font-family:var(--f-mono)}
 .fx-ln{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:13.5px}.fx-ln .h{color:var(--fx-mut);font-size:11.5px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.04em}
 .fx-ln b{font-family:var(--f-mono);font-size:15px;display:inline-block;min-width:20px}.fx-ln .st{margin-top:2px}
 .fx-wl em{font-style:normal;font-size:13px;margin-left:2px;color:var(--fx-mut)}
+.fx-who{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 7px 20px;margin-top:-2px}.fx-who span{font-size:11.5px;padding:2px 7px;border-radius:99px;background:var(--accent-soft);color:var(--ink)}
+.fx-who span b{font-weight:600}.fx-who span.out{text-decoration:line-through;opacity:.6}
 .sxc{width:18px;height:18px;object-fit:contain;vertical-align:middle}
 .sxin{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -391,7 +393,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261215-1600";
+const APP_VERSION = "20261215-1615";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1283,10 +1285,14 @@ function fichaHtml(g) {
         <line x1="22" y1="-1.25" x2="28" y2="-1.25" stroke="var(--ink)" stroke-width="0.4"/><circle cx="25" cy="0" r="0.75" fill="none" stroke="var(--ink)" stroke-width="0.35"/>
         ${num("RA", 25, 3.9, "", 0)}${num("PT", 25, 10, "pintura", 1)}${num("MR", 25, 18.5, "media distancia", 2)}${num("C3", 1.5, 2, "", 3)}${num("AB", 6.5, 22, "triple frontal", 4)}</svg>`; };
     const zrow = (t, d) => Object.keys(ZN).map(z => { const st = zst(t, d, z), dv = ZT[d.abbr].d[z] - (ZL[z] || 0);
-      return `<div class="fx-zr ${st}"><i></i><span>${ZN[z]}</span><b>${ZT[t.abbr].o[z].toFixed(0)}</b><small>${esc(d.abbr)} recibe ${ZT[d.abbr].d[z].toFixed(0)} <em>${dv >= 0 ? "+" : ""}${dv.toFixed(1)}</em></small></div>`; }).join("");
+      const zi = Object.keys(ZN).indexOf(z), outN = new Set((g.inj || []).filter(x => x[0] === t.abbr && x[2] === "Out").map(x => x[1]));
+      const who = st === "n" ? [] : ((Z.p || {})[t.abbr] || []).filter(x => x[2][zi] >= 1).sort((x, y) => y[2][zi] - x[2][zi]).slice(0, 3);
+      return `<div class="fx-zr ${st}"><i></i><span>${ZN[z]}</span><b>${ZT[t.abbr].o[z].toFixed(0)}</b><small>${esc(d.abbr)} recibe ${ZT[d.abbr].d[z].toFixed(0)} <em>${dv >= 0 ? "+" : ""}${dv.toFixed(1)}</em></small></div>
+        ${who.length ? `<div class="fx-who">${who.map(x => `<span class="${outN.has(x[0]) ? "out" : ""}"><b>${esc(x[0].split(" ").slice(-1)[0])}</b> ${x[2][zi].toFixed(1)}${outN.has(x[0]) ? " · baja" : ""}</span>`).join("")}</div>` : ""}`; }).join("");
     const card = (t, d, sh) => `<div class="fx-box ${col(t)}"><div class="fx-bh">${tag(t)}<small>de cada 100 puntos, salen de zonas donde ${esc(d.abbr)} defiende mal</small><b>${sh}</b></div>${court(t, d)}
       <div class="fx-zl"><span class="v"><i></i>${esc(t.abbr)} anota mucho ahí y ${esc(d.abbr)} defiende mal</span><span class="w"><i></i>${esc(d.abbr)} defiende mal</span></div>
-      <div class="fx-zt"><div class="fx-zh"><span>Zona</span><b>${esc(t.abbr)} anota</b><small>${esc(d.abbr)} permite (vs prom.)</small></div>${zrow(t, d)}</div></div>`;
+      <div class="fx-zt"><div class="fx-zh"><span>Zona</span><b>${esc(t.abbr)} anota</b><small>${esc(d.abbr)} permite (vs prom.)</small></div>${zrow(t, d)}</div>
+      ${(Z.p || {})[t.abbr] ? `<small class="fx-sub">Debajo de cada zona marcada: quién de ${esc(t.abbr)} anota más ahí (puntos por partido).</small>` : ""}</div>`;
     out += fxStep(2, "Dónde anota cada uno", card(A, H, shA) + card(H, A, shH) + `<small class="fx-sub">Zonas oficiales de la NBA. Los números son puntos por partido en cada zona (últimos ${Math.min(ZT[A.abbr].n, ZT[H.abbr].n)} partidos); el de la esquina suma las dos esquinas.</small>` + rk(A, H) + rk(H, A), s2);
   } else
   out += fxStep(2, "Ataque contra defensa", rk(A, H) + rk(H, A) + `<small class="fx-sub">${R.n > 10 ? `Ranking de la temporada entre los ${R.n} equipos` : `Ranking solo entre los equipos que juegan hoy (la tabla completa llega en la próxima actualización)`} (1° = el mejor).</small>`, s2);
