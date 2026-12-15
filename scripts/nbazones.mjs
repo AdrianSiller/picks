@@ -47,3 +47,10 @@ export async function nbaZones(now, cache) {
   for (const z of ZONES) lg[z] = nt ? +(lg[z] / nt).toFixed(1) : 0;
   return {zones: {lg, t, at: now.toISOString()}, cache, log: {new: got, pending: Math.max(0, ids.length - 90), games: Object.keys(cache).length, teams: nt}};
 }
+
+// Temporary (Dec 15): print a few ESPN shot coordinates with their text, to map the court before using official zones
+export async function zoneSample(cache) {
+  const id = Object.keys(cache || {})[0]; const s = await J(`${SITE}/summary?event=${id}`);
+  return (s && s.plays || []).filter(p => p.shootingPlay && !/free throw/i.test(p.text || "")).slice(0, 30)
+    .map(p => [p.coordinate && p.coordinate.x, p.coordinate && p.coordinate.y, (p.text || "").replace(/^.*?(makes|misses)/, "$1").slice(0, 38), p.team && p.team.id, p.period && p.period.number]);
+}
