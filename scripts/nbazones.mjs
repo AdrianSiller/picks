@@ -13,7 +13,7 @@ export function zoneOf(text, typeText, c) {
   const ok = c && typeof c.x === "number" && typeof c.y === "number" && c.x > -3 && c.x < 53 && c.y > -7 && c.y < 60;
   if (ok) { const dx = c.x - 25, y = c.y, d = Math.hypot(dx, y);
     const txt = /foot|layup|dunk|shot|jumper|hook|tip|floater|fadeaway|bank/.test(t), is3 = txt ? three : (y < 9 && Math.abs(dx) >= 22) || d >= 23.75;
-    if (is3) return y < 9 && Math.abs(dx) >= 20 ? "C3" : "AB";
+    if (is3) return y < 9 && Math.abs(dx) >= 21 ? "C3" : "AB";
     if (d <= 4) return "RA"; if (Math.abs(dx) <= 8 && y <= 13.75) return "PT"; return "MR"; }
   const m = t.match(/(\d+)-foot/), d = m ? +m[1] : null;
   if (three) return "AB"; if (d == null) return /layup|dunk|tip|alley|putback|finger roll/.test(t + " " + ty) ? "RA" : "MR";
