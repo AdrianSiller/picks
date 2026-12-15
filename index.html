@@ -393,7 +393,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261215-1615";
+const APP_VERSION = "20261215-1710";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1267,7 +1267,37 @@ function fichaHtml(g) {
   const bar = (t, r) => `<div class="fx-rk"><i style="width:${Math.max(6, 100 - (r - 1) / Math.max(1, R.n - 1) * 94).toFixed(0)}%;background:var(--${col(t)});box-shadow:0 0 8px var(--${col(t)})"></i></div>`;
   const rk = (t, o) => `<div class="fx-vs"><div>${tag(t)} ataque <b>${R.off(t.abbr)}°</b><small>${R.pf(t.abbr).toFixed(1)} por partido</small>${bar(t, R.off(t.abbr))}</div><span>vs</span><div>${tag(o)} defensa <b>${R.def(o.abbr)}°</b><small>recibe ${R.pa(o.abbr).toFixed(1)}</small>${bar(o, R.def(o.abbr))}</div></div>`;
   const Z = (S.zones || (S.data || {}).zones || {}), ZT = Z.t || {}, ZL = Z.lg || {}, ZN = {RA: "Área restringida", PT: "Pintura", MR: "Media distancia", C3: "Triple de esquina", AB: "Triple frontal"};
-  if (ZT[A.abbr] && ZT[H.abbr] && ZT[A.abbr].o.RA != null && ZT[H.abbr].o.RA != null) {
+  // NFL: where each offense gains yards (pass short / deep x left / middle / right, runs) and where the rival gives them up
+  const PZ = sp === "nfl" ? (S.pz || (S.data || {}).pz || null) : null, NZN = {DL: "Profundo izq.", DM: "Profundo centro", DR: "Profundo der.", SL: "Corto izq.", SM: "Corto centro", SR: "Corto der.", RL: "Carrera izq.", RM: "Carrera centro", RR: "Carrera der."};
+  if (PZ && PZ.t && PZ.t[A.abbr] && PZ.t[H.abbr]) {
+    const PT = PZ.t, PL = PZ.lg, zs = Object.keys(NZN);
+    const weak = d => zs.filter(z => PT[d.abbr].d[z][0] >= 1 && PT[d.abbr].d[z][2] > PL[z].ypp * 1.1);
+    const zst = (t, d, z) => { const w = weak(d).includes(z); return w && PT[t.abbr].o[z][3] >= PL[z].share * 0.9 ? "v" : w ? "w" : "n"; };
+    const share = (t, d) => { const o = PT[t.abbr].o, tot = zs.reduce((s, z) => s + o[z][1], 0) || 1; return Math.round(weak(d).reduce((s, z) => s + o[z][1], 0) / tot * 100); };
+    const shA = share(A, H), shH = share(H, A); s2 = Math.abs(shA - shH) < 12 ? s2 : sideOf(shA > shH ? A : H); votes[1] = s2;
+    const field = (t, d) => { const o = PT[t.abbr].o, k = {v: "var(--good)", w: "var(--warn)", n: "var(--muted)"}, fo = {v: 0.5, w: 0.25, n: 0.07};
+      const cell = (z, x, y, w, h, n) => { const st = zst(t, d, z); return `<g class="fx-zone" style="animation-delay:${n * 0.1}s"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${k[st]}" fill-opacity="${fo[st]}" stroke="${st === "v" ? k.v : "var(--line)"}" stroke-width="${st === "v" ? 0.7 : 0.3}"/>
+        <text x="${x + w / 2}" y="${y + h / 2 + 0.6}" text-anchor="middle" font-size="4.2" font-weight="700" font-family="var(--f-mono)" fill="var(--ink)">${o[z][1].toFixed(0)}</text>
+        <text x="${x + w / 2}" y="${y + h / 2 + 4.4}" text-anchor="middle" font-size="2.1" font-family="var(--f-body)" fill="var(--muted)">yd/partido</text></g>`; };
+      let g2 = `<svg viewBox="-1 -5 62 70" style="width:100%;display:block;margin-top:8px"><rect x="-0.5" y="-0.5" width="61" height="61.5" rx="2" fill="var(--surface)"/>
+        ${[0, 1, 2].map(i => `<text x="${10 + i * 20}" y="-1.6" text-anchor="middle" font-size="2.3" font-family="var(--f-mono)" fill="var(--muted)">${["IZQUIERDA", "CENTRO", "DERECHA"][i]}</text>`).join("")}`;
+      ["DL", "DM", "DR"].forEach((z, i) => g2 += cell(z, i * 20 + 0.5, 0.5, 19, 19, 6 + i));
+      ["SL", "SM", "SR"].forEach((z, i) => g2 += cell(z, i * 20 + 0.5, 20.5, 19, 19, 3 + i));
+      g2 += `<line x1="0" y1="40.6" x2="60" y2="40.6" stroke="var(--ink)" stroke-width="0.6" stroke-dasharray="1.6 1"/>`;
+      ["RL", "RM", "RR"].forEach((z, i) => g2 += cell(z, i * 20 + 0.5, 41.5, 19, 19, i));
+      g2 += ["PROFUNDO", "CORTO", "CARRERA"].map((l, i) => `<text x="1.6" y="${[3, 23, 44][i]}" font-size="1.9" font-family="var(--f-mono)" fill="var(--muted)">${l}</text>`).join("") + `<text x="30" y="64.5" text-anchor="middle" font-size="2.2" fill="var(--muted)" font-family="var(--f-mono)">▲ ataca ${esc(t.abbr)} · línea de golpeo</text></svg>`;
+      return g2; };
+    const inj = t => (g.inj || []).filter(x => x[0] === t.abbr && /out|injured reserve|doubtful/i.test(x[2])).map(x => x[1]);
+    const isOut = (t, n) => { const [ini, ...rest] = n.split("."), last = rest.join(".").trim(); return inj(t).some(f => f.split(" ").slice(-1)[0] === last && f[0] === ini); };
+    const zrow = (t, d) => zs.filter(z => zst(t, d, z) !== "n").map(z => { const st = zst(t, d, z), dd = PT[d.abbr].d[z], who = st === "n" ? [] : ((PZ.p || {})[t.abbr] || []).filter(x => x[1][z] && x[1][z][1] >= 3).sort((x, y) => y[1][z][1] - x[1][z][1]).slice(0, 3);
+      return `<div class="fx-zr ${st}"><i></i><span>${NZN[z]}</span><b>${PT[t.abbr].o[z][1].toFixed(0)}</b><small>permite <em>${dd[2].toFixed(1)}</em> · prom. ${PL[z].ypp.toFixed(1)}</small></div>
+        ${who.length ? `<div class="fx-who">${who.map(x => `<span class="${isOut(t, x[0]) ? "out" : ""}"><b>${esc(x[0])}</b> ${x[1][z][1].toFixed(0)} yd${isOut(t, x[0]) ? " · baja" : ""}</span>`).join("")}</div>` : ""}`; }).join("");
+    const card = (t, d, sh) => `<div class="fx-box ${col(t)}"><div class="fx-bh">${tag(t)}<small>de cada 100 yardas, salen de zonas donde ${esc(d.abbr)} defiende mal</small><b>${sh}</b></div>${field(t, d)}
+      <div class="fx-zl"><span class="v"><i></i>${esc(t.abbr)} ataca mucho por ahí y ${esc(d.abbr)} defiende mal</span><span class="w"><i></i>${esc(d.abbr)} defiende mal</span></div>
+      <div class="fx-zt"><div class="fx-zh"><span>Zonas marcadas</span><b>yd/p</b><small>${esc(d.abbr)} permite por jugada</small></div>${zrow(t, d) || `<small class="fx-sub">${esc(d.abbr)} no tiene zonas débiles claras.</small>`}</div>
+      <small class="fx-sub">Debajo de cada zona marcada: quién de ${esc(t.abbr)} gana más yardas ahí por partido (receptores en pases, corredores en carreras).</small></div>`;
+    out += fxStep(2, "Dónde avanza cada uno", card(A, H, shA) + card(H, A, shH) + `<small class="fx-sub">Últimos ${Math.min(PT[A.abbr].g, PT[H.abbr].g)} partidos, jugada por jugada (nflverse). Izquierda y derecha desde el lado de la ofensiva; pase profundo = 15 yardas o más en el aire.</small>` + rk(A, H) + rk(H, A), s2);
+  } else if (ZT[A.abbr] && ZT[H.abbr] && ZT[A.abbr].o.RA != null && ZT[H.abbr].o.RA != null) {
     const weak = d => Object.keys(ZN).filter(z => ZT[d.abbr].d[z] > (ZL[z] || 0) * 1.05);
     const share = (t, d) => { const o = ZT[t.abbr].o, tot = Object.keys(ZN).reduce((s, z) => s + o[z], 0) || 1; return Math.round(weak(d).reduce((s, z) => s + o[z], 0) / tot * 100); };
     const shA = share(A, H), shH = share(H, A); s2 = Math.abs(shA - shH) < 12 ? s2 : sideOf(shA > shH ? A : H); votes[1] = s2;
