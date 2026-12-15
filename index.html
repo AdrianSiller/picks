@@ -351,7 +351,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261215-0930";
+const APP_VERSION = "20261215-0920";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1198,7 +1198,7 @@ async function gxOpen(d) {
 // ---- 🧾 Ficha del partido (NBA / NFL): the matchup in 6 steps, one number per idea, and the counter-argument ----
 const FXK = {nba: {w: 10, big: 10, unit: "puntos"}, nfl: {w: 8, big: 7, unit: "puntos"}};
 function fxRanks(key) { // rank 1 = best: offense by points for, defense by points against (season)
-  const T = (S.teams || {}), lg = S.lg && Object.keys(S.lg).length > 10 ? S.lg : null;
+  const T = (S.teams || {}), lgS = S.lg || (S.data || {}).lg, lg = lgS && Object.keys(lgS).length > 10 ? lgS : null;
   const rows = lg ? Object.entries(lg).map(([ab, v]) => [ab, v[0], v[1]]) : Object.entries(T).map(([ab, t]) => { const c = (t.cur || []); return [ab, sxAvg(c.map(r => r[3])), sxAvg(c.map(r => r[4]))]; }).filter(x => x[1]);
   const off = rows.slice().sort((a, b) => b[1] - a[1]).map(x => x[0]), def = rows.slice().sort((a, b) => a[2] - b[2]).map(x => x[0]);
   return {n: rows.length, off: ab => off.indexOf(ab) + 1, def: ab => def.indexOf(ab) + 1, pf: ab => (rows.find(x => x[0] === ab) || [])[1] || 0, pa: ab => (rows.find(x => x[0] === ab) || [])[2] || 0};
@@ -1256,7 +1256,7 @@ function fichaHtml(g) {
   const h2h = cur(H.abbr).filter(r => r[1] === A.abbr), names = ["el lugar", "el ataque contra la defensa", "cómo llegan", "las bajas", "las tendencias"];
   const against = votes.map((v, i) => v && v.t === other ? names[i] : null).filter(Boolean);
   out += fxStep(6, "El dato en contra", `<div class="fx-box ${col(other)}">${h2h.length ? `<div class="fx-bh">${tag(other)}<small>entre ellos esta temporada</small><b>${other === H ? fxRec(h2h) : fxRec(h2h.map(r => [r[0], r[1], r[2], r[4], r[3]]))}</b></div>` : ""}
-    <div class="fx-against">${against.length ? `A favor de ${esc(other.abbr)}: ${against.join(", ")}.` : `Ningún paso favorece claramente a ${esc(other.abbr)}.`}</div></div>`,, against.length || h2h.length ? sideOf(other) : null);
+    <div class="fx-against">${against.length ? `A favor de ${esc(other.abbr)}: ${against.join(", ")}.` : `Ningún paso favorece claramente a ${esc(other.abbr)}.`}</div></div>`, against.length || h2h.length ? sideOf(other) : null);
   // Conclusion
   const pr = B ? B.p : null;
   out += `<div class="fx-end"><div class="fx-h"><span>CONCLUSIÓN</span></div><div class="fx-dots">${votes.map(v => `<i class="${v ? col(v.t) : "n"}" title="${v ? v.ab : "parejo"}"></i>`).join("")}<small>${cnt(A)} pasos para ${esc(A.abbr)} · ${cnt(H)} para ${esc(H.abbr)} · ${votes.filter(v => !v).length} parejos</small></div>
