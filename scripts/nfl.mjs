@@ -1,5 +1,5 @@
 // NFL: this week's games, DraftKings lines and prop lines (via ESPN), player logs, what each defense allows by position.
-import {J, pool, dkLines, dloc, avg, med, r1, athleteId} from "./lib.mjs";
+import {J, pool, dkLines, dloc, avg, med, r1, athleteId, leagueRanks} from "./lib.mjs";
 import M from "../model.js";
 
 const SITE = "https://site.api.espn.com/apis/site/v2/sports/football/nfl";
@@ -289,5 +289,6 @@ export async function buildNFL(now = new Date()) {
   const inPlay = new Set(games.flatMap(g => [g.home.abbr, g.away.abbr]));
   out.usageDebug = Object.fromEntries(Object.entries(TU).filter(([, v]) => v).map(([k, v]) => [k, {sumT: v.sumT, sumC: v.sumC, players: v.dbg}]));
   Object.assign(out, {games, cands, teams: Object.fromEntries(Object.entries(teams).filter(([k]) => inPlay.has(k))), mu: Object.fromEntries(Object.entries(mu).map(([k, v]) => [k, {a: v.a, r: v.r, o: offA[k] && {RUSH: Math.round(offA[k].RUSH), PASS: Math.round(offA[k].PASS)}, ro: offR[k]}]))});
+  try { out.lg = await leagueRanks("football", "nfl"); } catch (e) {}
   return out;
 }

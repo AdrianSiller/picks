@@ -47,3 +47,13 @@ export function dkLines(o) {
 
 export const normName = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
   .replace(/[.'’]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b/g, "").replace(/\bcameron\b/g, "cam").replace(/\s+/g, " ").trim();
+
+// League-wide points for / against per game, from ESPN standings (for season ranks in the match sheet)
+export async function leagueRanks(sport, league) {
+  const d = await J(`https://site.api.espn.com/apis/v2/sports/${sport}/${league}/standings`); const out = {};
+  const walk = n => { if (!n) return; for (const e of (n.standings && n.standings.entries) || []) { const st = {}; for (const s of e.stats || []) st[s.name] = Number(s.value);
+      const gp = (st.wins || 0) + (st.losses || 0) + (st.ties || 0), pf = st.avgPointsFor != null ? st.avgPointsFor : gp ? st.pointsFor / gp : null, pa = st.avgPointsAgainst != null ? st.avgPointsAgainst : gp ? st.pointsAgainst / gp : null;
+      if (e.team && pf && pa) out[e.team.abbreviation] = [+pf.toFixed(1), +pa.toFixed(1)]; }
+    for (const c of n.children || []) walk(c); };
+  walk(d); return out;
+}

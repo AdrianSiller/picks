@@ -1,5 +1,5 @@
 // NBA: today's games, DraftKings lines and props (via ESPN), player logs, defense by position, injuries.
-import {J, pool, dkLines, dloc, ymd, avg, med, athleteId} from "./lib.mjs";
+import {J, pool, dkLines, dloc, ymd, avg, med, athleteId, leagueRanks} from "./lib.mjs";
 import M from "../model.js";
 
 const SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
@@ -240,5 +240,6 @@ export async function buildNBA(now = new Date()) {
     const rows = L.c.length ? L.c : L.p.slice(0, 20), m = avg(rows.map(r => r[3])); if (!m || m < 15) continue;
     (rmin[R.t] = rmin[R.t] || {})[R.n] = m;
     if (inj[id] === "Out") (outs[R.t] = outs[R.t] || []).push([R.n, m, Math.min(3, Math.round(m / 18 * 2) / 2)]); }
-  return {asOf: now.toISOString(), games, cands, logs: keepLogs, teams, def, outs, rmin, px};
+  let lgR = {}; try { lgR = await leagueRanks("basketball", "nba"); } catch (e) {}
+  return {asOf: now.toISOString(), lg: lgR, games, cands, logs: keepLogs, teams, def, outs, rmin, px};
 }
