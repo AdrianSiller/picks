@@ -1,17 +1,16 @@
-[2s] NBA ok
+[1s] NBA ok
 [4s] NBA zonas ok
-[4s] NBA zonas {"new":56,"pending":0,"games":146,"teams":30}
-[4s] ZSAMPLE [[34,15,"makes 16-foot pullup jump shot (Kevin ","8",1],[20,2,"John Collins blocks Anthony Black 's 5","19",1],[34,15,"misses 16-foot pullup jump shot","8",1],[21,1,"misses 4-foot two point shot","19",1],[25,2,"makes 1-foot layup (Ausar Thompson ass","8",1],[26,10,"Ausar Thompson blocks Wendell Carter J","19",1],[27,29,"misses 28-foot three point pullup jump","8",1],[41,-1,"misses 16-foot pullup jump shot","19",1],[39,-5,"Ausar Thompson blocks Franz Wagner 's ","19",1],[27,1,"makes running layup (Kevin Huerter ass","8",1],[29,4,"misses driving layup","19",1],[36,24,"misses 26-foot three point jumper","8",1],[2,-1,"misses 23-foot three point jumper","19",1],[27,1,"makes 2-foot layup (Ausar Thompson ass","8",1],[24,26,"misses 25-foot three point jumper","19",1],[2,0,"makes 23-foot three point step back ju","19",1],[26,1,"makes two point shot","19",1],[26,1,"makes driving layup","8",1],[26,26,"misses 26-foot three point pullup jump","19",1],[26,25,"makes 25-foot three point jumper (Anth","19",1],[26,0,"makes layup (Ausar Thompson assists)","8",1],[26,1,"makes driving layup","19",1],[16,16,"misses 17-foot pullup jump shot","8",1],[38,24,"Ausar Thompson blocks Desmond Bane 's ","19",1],[48,-2,"makes 23-foot running jump shot (Jalen","19",1],[22,0,"makes 3-foot alley oop dunk (Kevin Hue","8",1],[2,-2,"misses 23-foot three point jumper","19",1],[19,18,"makes 19-foot two point shot","19",1],[26,1,"makes 1-foot layup (Paul Reed assists)","8",1],[11,21,"misses 25-foot three point step back j","19",1]]
+[4s] NBA zonas {"new":146,"pending":0,"games":146,"teams":30}
 [4s] NFL ok
 fotmob historial: 0 de 1 equipos con poco historial: 
 fotmob xG: 0 de 74 equipos
 fotmob partido a partido: 19 equipos con xG de sus últimos partidos
-[237s] Soccer ok
-[238s] gates SOC|1x2, SOC|dc, NBA|game|sp, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[238s] calibración {"_n":8256,"NBA|prop|over":0.037,"NBA|prop|under":0.007,"NBA|game":-0.05,"NFL|prop|over":-0.007,"NFL|prop|under":-0.033,"NFL|game":0,"SOC|soc":-0.046,"SOC|dc":0.008,"SOC|dc1h":-0.035,"SOC|tot":0.019,"SOC|tt":0.017,"SOC|tc":-0.049,"SOC|psot":-0.07,"SOC|pshot":-0.08,"SOC|btts":-0.012,"SOC|1x2":-0.025,"SOC|hc":0.021,"SOC|cor":0.032,"SOC|pgoal":-0.016}
-[238s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":923},"NFL":{"w":0.69,"raw":0.9,"n":281}}
-[238s] latest.json 343 KB NBA 2 games/22 props · NFL 0/0 · soccer 37
-[238s] candidatos guardados 1988
-[238s] grade 2026-12-15 ok
-[239s] bot.json ok
-[239s] done
+[236s] Soccer ok
+[236s] gates SOC|1x2, SOC|dc, NBA|game|sp, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[236s] calibración {"_n":8256,"NBA|prop|over":0.037,"NBA|prop|under":0.007,"NBA|game":-0.05,"NFL|prop|over":-0.007,"NFL|prop|under":-0.033,"NFL|game":0,"SOC|soc":-0.046,"SOC|dc":0.008,"SOC|dc1h":-0.035,"SOC|tot":0.019,"SOC|tt":0.017,"SOC|tc":-0.049,"SOC|psot":-0.07,"SOC|pshot":-0.08,"SOC|btts":-0.012,"SOC|1x2":-0.025,"SOC|hc":0.021,"SOC|cor":0.032,"SOC|pgoal":-0.016}
+[236s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":923},"NFL":{"w":0.69,"raw":0.9,"n":281}}
+[236s] latest.json 344 KB NBA 2 games/22 props · NFL 0/0 · soccer 37
+[236s] candidatos guardados 1988
+[236s] grade 2026-12-15 ok
+[237s] bot.json ok
+[237s] done
