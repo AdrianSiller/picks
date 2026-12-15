@@ -10,7 +10,7 @@ import {snapshot, grade} from "./results.mjs";
 import {dloc} from "./lib.mjs";
 import {botData} from "./botdata.mjs";
 import {oddsApi} from "./oddsapi.mjs";
-import {nbaZones, zoneSample} from "./nbazones.mjs";
+import {nbaZones} from "./nbazones.mjs";
 import M from "../model.js";
 import {gates} from "./gates.mjs";
 
@@ -34,7 +34,7 @@ const keep = (v, old) => v && v.games ? v : old || {asOf: now.toISOString(), gam
 const nba = keep(await step("NBA", () => buildNBA(now)), prev.nba);
 // Shot zones (ficha del partido): cached play-by-play, only new finished games each build
 { const z = await step("NBA zonas", () => nbaZones(now, read("nba_zones_games.json", {})), null);
-  if (z) { write("nba_zones_games.json", z.cache); nba.zones = z.zones; log("NBA zonas", JSON.stringify(z.log)); try { log("ZSAMPLE", JSON.stringify(await zoneSample(z.cache))); } catch (e) {} } else if (prev.nba && prev.nba.zones) nba.zones = prev.nba.zones; }
+  if (z) { write("nba_zones_games.json", z.cache); nba.zones = z.zones; log("NBA zonas", JSON.stringify(z.log)); } else if (prev.nba && prev.nba.zones) nba.zones = prev.nba.zones; }
 // Player explorer data goes to its own file (latest.json stays light)
 if (nba.px) { write("nba_players.json", {asOf: now.toISOString(), games: nba.games.map(g => ({id: g.id, date: g.date, h: g.home.abbr, a: g.away.abbr})), players: nba.px}); delete nba.px; }
 const nfl = keep(await step("NFL", () => buildNFL(now)), prev.nfl);

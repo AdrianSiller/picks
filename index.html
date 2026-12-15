@@ -380,7 +380,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261215-1430";
+const APP_VERSION = "20261215-1500";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1252,20 +1252,24 @@ function fichaHtml(g) {
   let s2 = Math.abs(a1 - a2) < 4 ? null : sideOf(a1 < a2 ? A : H); votes.push(s2);
   const bar = (t, r) => `<div class="fx-rk"><i style="width:${Math.max(6, 100 - (r - 1) / Math.max(1, R.n - 1) * 94).toFixed(0)}%;background:var(--${col(t)});box-shadow:0 0 8px var(--${col(t)})"></i></div>`;
   const rk = (t, o) => `<div class="fx-vs"><div>${tag(t)} ataque <b>${R.off(t.abbr)}°</b><small>${R.pf(t.abbr).toFixed(1)} por partido</small>${bar(t, R.off(t.abbr))}</div><span>vs</span><div>${tag(o)} defensa <b>${R.def(o.abbr)}°</b><small>recibe ${R.pa(o.abbr).toFixed(1)}</small>${bar(o, R.def(o.abbr))}</div></div>`;
-  const Z = (S.zones || (S.data || {}).zones || {}), ZT = Z.t || {}, ZL = Z.lg || {}, ZN = {R: "Aro", C: "Corta", M: "Media", T: "Triple"};
-  if (ZT[A.abbr] && ZT[H.abbr]) {
+  const Z = (S.zones || (S.data || {}).zones || {}), ZT = Z.t || {}, ZL = Z.lg || {}, ZN = {RA: "Área restringida", PT: "Pintura", MR: "Media distancia", C3: "Triple de esquina", AB: "Triple frontal"};
+  if (ZT[A.abbr] && ZT[H.abbr] && ZT[A.abbr].o.RA != null && ZT[H.abbr].o.RA != null) {
     const weak = d => Object.keys(ZN).filter(z => ZT[d.abbr].d[z] > (ZL[z] || 0) * 1.05);
     const share = (t, d) => { const o = ZT[t.abbr].o, tot = Object.keys(ZN).reduce((s, z) => s + o[z], 0) || 1; return Math.round(weak(d).reduce((s, z) => s + o[z], 0) / tot * 100); };
     const shA = share(A, H), shH = share(H, A); s2 = Math.abs(shA - shH) < 12 ? s2 : sideOf(shA > shH ? A : H); votes[1] = s2;
-    const court = (t, d) => { const o = ZT[t.abbr].o, mx = Math.max(...Object.values(o)), wk = weak(d), c = `var(--${col(t)})`, dc = `var(--${col(d)})`;
-      const op = z => (0.08 + 0.4 * o[z] / mx).toFixed(2), ring = (z, r) => `<circle cx="100" cy="8" r="${r}" fill="${c}" fill-opacity="${op(z)}" stroke="${wk.includes(z) ? dc : "var(--line)"}" stroke-width="${wk.includes(z) ? 2.5 : 1}" ${wk.includes(z) ? 'stroke-dasharray="5 3"' : ""}/>`;
-      const lbl = (z, y) => `<text x="100" y="${y}" text-anchor="middle" font-size="10" font-family="var(--f-mono)" fill="var(--ink)" font-weight="${wk.includes(z) ? 700 : 400}">${ZN[z]} ${o[z].toFixed(0)}${wk.includes(z) ? " ⚠" : ""}</text>`;
-      return `<svg viewBox="0 0 200 128" style="width:100%;display:block;margin-top:8px"><defs><clipPath id="cl${t.abbr}"><rect x="0" y="0" width="200" height="128" rx="8"/></clipPath></defs>
-        <g clip-path="url(#cl${t.abbr})"><rect x="0" y="0" width="200" height="128" fill="${c}" fill-opacity="${op("T")}" stroke="${wk.includes("T") ? dc : "var(--line)"}" stroke-width="${wk.includes("T") ? 2.5 : 1}" ${wk.includes("T") ? 'stroke-dasharray="5 3"' : ""}/>
-        ${ring("M", 96)}${ring("C", 58)}${ring("R", 24)}<rect x="88" y="0" width="24" height="3" fill="var(--ink)"/><circle cx="100" cy="8" r="4" fill="none" stroke="var(--ink)" stroke-width="1.5"/></g>
-        ${lbl("R", 25)}${lbl("C", 52)}${lbl("M", 88)}${lbl("T", 120)}</svg>`; };
+    // Half court in feet: x 0-50 across, y from the baseline (-5.25) toward midcourt; rim at (25, 0)
+    const court = (t, d) => { const o = ZT[t.abbr].o, mx = Math.max(...Object.values(o)), wk = weak(d), c = `var(--${col(t)})`, dc = `var(--${col(d)})`, yb = 8.95;
+      const st = z => `fill="${c}" fill-opacity="${(0.07 + 0.43 * o[z] / mx).toFixed(2)}" stroke="${wk.includes(z) ? dc : "var(--line)"}" stroke-width="${wk.includes(z) ? 0.6 : 0.25}" ${wk.includes(z) ? 'stroke-dasharray="1.4 0.8"' : ""}`;
+      const two = `M3,-5.25 L3,${yb} A23.75,23.75 0 0 0 47,${yb} L47,-5.25 Z`;
+      const lbl = (z, x, y, txt) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="2.3" font-family="var(--f-mono)" fill="var(--ink)" font-weight="${wk.includes(z) ? 700 : 400}">${txt}${wk.includes(z) ? " ⚠" : ""}</text>`;
+      return `<svg viewBox="-0.5 -5.75 51 35" style="width:100%;display:block;margin-top:8px">
+        <rect x="0" y="-5.25" width="50" height="34" rx="1.5" ${st("AB")}/><rect x="0" y="-5.25" width="3" height="${yb + 5.25}" ${st("C3")}/><rect x="47" y="-5.25" width="3" height="${yb + 5.25}" ${st("C3")}/>
+        <path d="${two}" ${st("MR")}/><rect x="17" y="-5.25" width="16" height="19" ${st("PT")}/><path d="M21,0 A4,4 0 0 0 29,0 L29,-5.25 L21,-5.25 Z" ${st("RA")}/>
+        <line x1="22" y1="-1.25" x2="28" y2="-1.25" stroke="var(--ink)" stroke-width="0.4"/><circle cx="25" cy="0" r="0.75" fill="none" stroke="var(--ink)" stroke-width="0.35"/>
+        ${lbl("RA", 25, 3.1, o.RA.toFixed(0))}${lbl("PT", 25, 10, "Pintura " + o.PT.toFixed(0))}${lbl("MR", 25, 18.5, "Media " + o.MR.toFixed(0))}${lbl("AB", 25, 27, "Triple frontal " + o.AB.toFixed(0))}
+        ${lbl("C3", 6.6, -2.2, "Esq. " + o.C3.toFixed(0))}</svg>`; };
     const card = (t, d, sh) => `<div class="fx-box ${col(t)}"><div class="fx-bh">${tag(t)}<small>de cada 100 puntos, salen de zonas donde ${esc(d.abbr)} defiende mal</small><b>${sh}</b></div>${court(t, d)}</div>`;
-    out += fxStep(2, "Dónde anota cada uno", card(A, H, shA) + card(H, A, shH) + `<small class="fx-sub">Puntos por partido por zona (últimos ${Math.min(ZT[A.abbr].n, ZT[H.abbr].n)} partidos). Más oscuro = anota más ahí. Línea punteada ⚠ = zona donde el rival recibe más que el promedio de la liga.</small>` + rk(A, H) + rk(H, A), s2);
+    out += fxStep(2, "Dónde anota cada uno", card(A, H, shA) + card(H, A, shH) + `<small class="fx-sub">Zonas oficiales de la NBA; puntos por partido en cada una (últimos ${Math.min(ZT[A.abbr].n, ZT[H.abbr].n)} partidos). Más oscuro = anota más ahí. Línea punteada ⚠ = zona donde el rival recibe más que el promedio de la liga. "Esq." = los dos triples de esquina juntos.</small>` + rk(A, H) + rk(H, A), s2);
   } else
   out += fxStep(2, "Ataque contra defensa", rk(A, H) + rk(H, A) + `<small class="fx-sub">${R.n > 10 ? `Ranking de la temporada entre los ${R.n} equipos` : `Ranking solo entre los equipos que juegan hoy (la tabla completa llega en la próxima actualización)`} (1° = el mejor).</small>`, s2);
   // 3) Form: point differential in the last 10 vs the season
