@@ -230,7 +230,9 @@
     // Still nothing: the most likely side at a fair price where our model is not clearly against the book ("reading" pick, small stake)
     const read = solid || fair || prob || likely ? null : pickable.filter(o => o.p >= 0.52 && o.mk != null && o.pm >= o.mk - 0.05 && o.pm - o.mk <= 0.10 && o.price * o.mk >= 0.94).sort((a, b) => b.p - a.p)[0] || null;
     const best = solid || fair || prob || likely || read || opts2.slice().sort((a, b) => b.e - a.e)[0];
-    if (M.SIMPLE) { const sb = opts2.filter(o => o.mk != null && o.price >= 1.30).sort((a, b) => b.p - a.p)[0] || null, t = M.totalModel(g, ctx, H, A);
+    // Dec 16: no coin flips. A ~50% spread is not "the most likely" and flips side with any small price move, so the pick
+    // needs 55%+; heavy favorites' moneyline counts from 1.15.
+    if (M.SIMPLE) { const sb = opts2.filter(o => o.mk != null && o.p >= 0.55 && o.price >= (o.kind === "ml" ? 1.15 : 1.30)).sort((a, b) => b.p - a.p)[0] || null, t = M.totalModel(g, ctx, H, A);
       return {H, A, margin, opts: opts2, best: sb, play: !!sb, tier: sb ? "solid" : null, value: null, tot: t ? {...t, play: false} : t}; }
     return {H, A, margin, opts: opts2, best, play: !!(solid || fair || prob || likely || read), tier: solid ? "solid" : fair ? "fair" : prob ? "prob" : likely ? "likely" : read ? "read" : null, value: fair || prob ? null : value, tot: (t => { if (t && !M.gateOn(`${ctx.sp}|game|tot`)) t.play = false; return t; })(M.totalModel(g, ctx, H, A))};
   };

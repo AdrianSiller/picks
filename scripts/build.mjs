@@ -126,8 +126,11 @@ log("latest.json", (JSON.stringify(latest).length / 1024).toFixed(0) + " KB", `N
 // Each pick goes to the snapshot of its game's day (Mexico City), so a late run never mixes tomorrow into today
 const items = snapshot(latest, now), byDay = {}, looked = new Set(items.games || []);
 for (const x of items) (byDay[dloc(x.d || now.toISOString(), "America/Mexico_City")] = byDay[dloc(x.d || now.toISOString(), "America/Mexico_City")] || []).push(x);
-for (const [d, its] of Object.entries(byDay)) {
+for (let [d, its] of Object.entries(byDay)) {
   const snap = read(`snap/${d}.json`, null);
+  // Dec 16 fix: once a game has started, the pick it had stays. A line that moves after tip-off (or a late feed) must not
+  // swap it (WSH @ BOS: BOS -11.5 all day, swapped to WSH +10.5 five minutes after tip).
+  if (snap) its = its.filter(y => !(new Date(y.d) <= now && snap.items.some(x => x.sport === y.sport && x.g === y.g && x.kind === y.kind)));
   // Picks of games that already started stay as they were; the rest are replaced by this run's version
   const kept = snap ? snap.items.filter(x => !its.some(y => y.sport === x.sport && y.g === x.g) && !(looked.has(x.g) && new Date(x.d) > now)) : [];
   // Closing line: each pick keeps the price (and line) it had when the app first proposed it (p0, l0, t0); its p keeps being
