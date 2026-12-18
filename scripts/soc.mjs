@@ -106,6 +106,8 @@ export async function buildSOC(now = new Date(), nDays = 6) {
         // How it plays: shots, shots on target and possession, for and against (indexes 9-13)
         stat(me, "totalShots"), stat(me, "shotsOnTarget"), stat(me, "possessionPct"), stat(op, "totalShots"), stat(op, "shotsOnTarget")];
     })).filter(Boolean);
+    // Debug (Dec 18): a team with no rows (Bayern had none for days) prints what ESPN sent, to find why
+    if (teams[ab].length < 3) { const ev = (s && s.events) || []; console.log("SOC sin partidos:", ab, id, "eventos", ev.length, "terminados", done.length, JSON.stringify(ev.slice(0, 2).map(e => [e.date, e.league && e.league.slug, (e.competitions[0].competitors || []).map(x => x.team.id + ":" + x.team.abbreviation), e.competitions[0].status.type.completed]))); }
   });
   // Usual eleven: players who started at least 3 of the team's last 5 league / continental matches
   const meta = {};
