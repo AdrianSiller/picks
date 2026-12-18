@@ -1,18 +1,16 @@
-[11s] NBA ok
-[12s] NBA zonas ok
-[12s] NBA zonas {"new":0,"pending":0,"games":164,"teams":30}
-[18s] NFL ok
-SOC sin partidos: MUN 132 eventos 0 terminados 0 []
-fotmob historial: 0 de 1 equipos con poco historial: 
+[10s] NBA ok
+[11s] NBA zonas ok
+[11s] NBA zonas {"new":0,"pending":0,"games":164,"teams":30}
+[17s] NFL ok
 fotmob xG: 0 de 78 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[253s] Soccer ok
-[253s] gates NBA|game|sp, SOC|1x2, SOC|dc, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[253s] calibración {"_n":7625,"NBA|prop|over":0.036,"NBA|prop|under":0.014,"NBA|game":-0.034,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0,"SOC|dc1h":-0.03,"SOC|tot":0.011,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.076,"SOC|pshot":-0.08,"SOC|btts":-0.019,"SOC|1x2":-0.053,"SOC|hc":0.017,"SOC|cor":0.027,"SOC|pgoal":-0.018}
-[253s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":867},"NFL":{"w":0.69,"raw":0.9,"n":268}}
-[253s] 1 Up corrección -0.044 55
-[253s] latest.json 1128 KB NBA 12 games/140 props · NFL 15/226 · soccer 39
-[254s] candidatos guardados 3295
-[255s] grade 2026-12-18 ok
-[256s] bot.json ok
-[256s] done
+[140s] Soccer ok
+[140s] gates NBA|game|sp, SOC|1x2, SOC|dc, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[140s] calibración {"_n":7625,"NBA|prop|over":0.036,"NBA|prop|under":0.014,"NBA|game":-0.034,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0,"SOC|dc1h":-0.03,"SOC|tot":0.011,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.076,"SOC|pshot":-0.08,"SOC|btts":-0.019,"SOC|1x2":-0.053,"SOC|hc":0.017,"SOC|cor":0.027,"SOC|pgoal":-0.018}
+[140s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":867},"NFL":{"w":0.69,"raw":0.9,"n":268}}
+[140s] 1 Up corrección -0.044 55
+[140s] latest.json 1130 KB NBA 12 games/140 props · NFL 15/226 · soccer 39
+[141s] candidatos guardados 3321
+[142s] grade 2026-12-18 ok
+[142s] bot.json ok
+[142s] done
