@@ -82,7 +82,10 @@ export async function buildSOC(now = new Date(), nDays = 6) {
   // Each team's last 12 competitive matches in any competition, with corners from the box score
   const teams = {};
   await pool(Object.entries(teamIds), 4, async ([ab, id]) => {
-    const s = await J(`${SITE}/all/teams/${id}/schedule`);
+    let s = await J(`${SITE}/all/teams/${id}/schedule`);
+    // ESPN's "all" schedule comes back empty for some clubs (Bayern, Dec 2026): ask the league of their match instead
+    if (!((s && s.events) || []).some(e => e.competitions[0].status.type.completed)) { const g0 = games.find(g => g.home.abbr === ab || g.away.abbr === ab);
+      if (g0) { const s2 = await J(`${SITE}/${g0.slug}/teams/${id}/schedule`); if (s2 && (s2.events || []).length) s = s2; } }
     const done = ((s && s.events) || []).filter(e => e.competitions[0].status.type.completed && klass((e.league && e.league.slug) || "") !== "FRI")
       .sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 12);
     teams[ab] = (await pool(done, 4, async e => {
@@ -107,7 +110,7 @@ export async function buildSOC(now = new Date(), nDays = 6) {
         stat(me, "totalShots"), stat(me, "shotsOnTarget"), stat(me, "possessionPct"), stat(op, "totalShots"), stat(op, "shotsOnTarget")];
     })).filter(Boolean);
     // Debug (Dec 18): a team with no rows (Bayern had none for days) prints what ESPN sent, to find why
-    if (teams[ab].length < 3) { const ev = (s && s.events) || []; console.log("SOC sin partidos:", ab, id, "eventos", ev.length, "terminados", done.length, JSON.stringify(ev.slice(0, 2).map(e => [e.date, e.league && e.league.slug, (e.competitions[0].competitors || []).map(x => x.team.id + ":" + x.team.abbreviation), e.competitions[0].status.type.completed]))); }
+    if (teams[ab].length < 3) { const ev = (s && s.events) || []; console.log("SOC pocos partidos:", ab, id, "eventos", ev.length, "terminados", done.length, JSON.stringify(ev.slice(0, 2).map(e => [e.date, e.league && e.league.slug, (e.competitions[0].competitors || []).map(x => x.team.id + ":" + x.team.abbreviation), e.competitions[0].status.type.completed]))); }
   });
   // Usual eleven: players who started at least 3 of the team's last 5 league / continental matches
   const meta = {};
