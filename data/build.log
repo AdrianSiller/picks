@@ -1,20 +1,16 @@
 [3s] NBA ok
-[6s] NBA zonas ok
-[6s] NBA zonas {"new":0,"pending":0,"games":161,"teams":30}
-[15s] NFL ok
+[4s] NBA zonas ok
+[4s] NBA zonas {"new":1,"pending":0,"games":162,"teams":30}
+[14s] NFL ok
 fotmob historial: 0 de 1 equipos con poco historial: 
 fotmob xG: 0 de 78 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[260s] Soccer ok
-[263s] SGO NFL ok
-[263s] SGO NFL priced 228
-[263s] SGO UCL ok
-[263s] SGO UCL matched 0
-[263s] gates NBA|game|sp, SOC|1x2, SOC|dc, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[263s] calibración {"_n":7846,"NBA|prop|over":0.034,"NBA|prop|under":0.019,"NBA|game":-0.038,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":-0.001,"SOC|soc":-0.047,"SOC|dc":0.004,"SOC|dc1h":-0.032,"SOC|tot":0.011,"SOC|tt":0.019,"SOC|tc":-0.046,"SOC|psot":-0.071,"SOC|pshot":-0.08,"SOC|btts":-0.013,"SOC|1x2":-0.046,"SOC|hc":0.023,"SOC|cor":0.028,"SOC|pgoal":-0.017}
-[263s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":865},"NFL":{"w":0.69,"raw":0.9,"n":281}}
-[263s] latest.json 882 KB NBA 3 games/37 props · NFL 16/235 · soccer 39
-[264s] candidatos guardados 3140
-[264s] grade 2026-12-17 ok
-[265s] bot.json ok
-[265s] done
+[258s] Soccer ok
+[258s] gates NBA|game|sp, SOC|1x2, SOC|dc, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[258s] calibración {"_n":7846,"NBA|prop|over":0.034,"NBA|prop|under":0.019,"NBA|game":-0.038,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":-0.001,"SOC|soc":-0.047,"SOC|dc":0.004,"SOC|dc1h":-0.032,"SOC|tot":0.011,"SOC|tt":0.019,"SOC|tc":-0.046,"SOC|psot":-0.071,"SOC|pshot":-0.08,"SOC|btts":-0.013,"SOC|1x2":-0.046,"SOC|hc":0.023,"SOC|cor":0.028,"SOC|pgoal":-0.017}
+[258s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":865},"NFL":{"w":0.69,"raw":0.9,"n":281}}
+[258s] latest.json 841 KB NBA 2 games/25 props · NFL 16/235 · soccer 39
+[259s] candidatos guardados 3016
+[259s] grade 2026-12-17 ok
+[260s] bot.json ok
+[260s] done
