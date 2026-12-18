@@ -79,6 +79,9 @@
   // rules to check by hand. It predicts as well as the market does; it does not promise to beat it. 1 Up is out (its
   // formula said 80% and hit 66% in Dec 5-13).
   M.SIMPLE = true;
+  // Dec 18: a pick, once published, stays (M.LOCK, filled from the day's snapshot). If the market later prefers something
+  // else (lineups, injuries), the pick is kept and the change is shown as a warning (.alt), never swapped silently.
+  M.LOCK = {};
   // Soccer team goals split by side: unders held +3% in both halves of the log, "team scores" (overs) lost (Nov 23 review)
   M.socGK = c => c.k === "tt" ? `SOC|tt|${c.side}` : `SOC|${c.k}`;
   M.gateKey = (c, sport) => sport === "SOC" ? M.socGK(c) : c.kind === "game" || c.bet ? `${sport}|game|${c.bet || c.kind}` : sport === "NFL" ? "NFL|prop" : `${sport}|${c.m}|${c.s}`;
@@ -233,7 +236,9 @@
     // Dec 16: no coin flips. A ~50% spread is not "the most likely" and flips side with any small price move, so the pick
     // needs 55%+; heavy favorites' moneyline counts from 1.15.
     if (M.SIMPLE) { const sb = opts2.filter(o => o.mk != null && o.p >= 0.55 && o.price >= (o.kind === "ml" ? 1.15 : 1.30)).sort((a, b) => b.p - a.p)[0] || null, t = M.totalModel(g, ctx, H, A);
-      return {H, A, margin, opts: opts2, best: sb, play: !!sb, tier: sb ? "solid" : null, value: null, tot: t ? {...t, play: false} : t}; }
+      const lk = M.LOCK[g.id], lo = lk && opts2.find(o => o.kind === lk.bet && o.side === lk.side && o.mk != null);
+      const best = lo || sb, alt = lo && lo !== sb ? (sb ? {lbl: sb.lbl, p: sb.p, price: sb.price} : {none: 1}) : null;
+      return {H, A, margin, opts: opts2, best, play: !!best, tier: best ? "solid" : null, value: null, alt, tot: t ? {...t, play: false} : t}; }
     return {H, A, margin, opts: opts2, best, play: !!(solid || fair || prob || likely || read), tier: solid ? "solid" : fair ? "fair" : prob ? "prob" : likely ? "likely" : read ? "read" : null, value: fair || prob ? null : value, tot: (t => { if (t && !M.gateOn(`${ctx.sp}|game|tot`)) t.play = false; return t; })(M.totalModel(g, ctx, H, A))};
   };
 
@@ -425,7 +430,7 @@
   // Our model far ABOVE the book (8+ points) is a warning, not support: the book usually knows something we do not
   // Soccer totals and half-time double chance out since Nov 10 (5/13 and 1/4 in the log)
   M.pinPass = c => c.pin != null && c.p && !c.est && c.p >= 1.25 && c.pin >= 0.45 && c.p * c.pin >= M.PIN_MIN && (c.pm == null || c.pm >= c.pin - 0.08);
-  M.socOk = c => M.SIMPLE ? ["1x2", "dc"].includes(c.k) && c.p >= 1.25 && !c.est : M.PIN ? M.pinPass(c) : M.gateOn(M.socGK(c)) && !c.thin && c.al !== 0 && (c.gap == null || (c.gap >= -M.SOC.gap && c.gap <= M.SOC.hi)) && (c.p ? (c.p >= M.SOC.minP && c.e >= M.SOC.eMin && c.pr >= M.SOC.minPr) : (c.pr >= 0.62 && c.pr <= 0.75));
+  M.socOk = c => M.SIMPLE ? ["1x2", "dc"].includes(c.k) && c.p >= 1.25 && (!c.est || c.pin != null) : M.PIN ? M.pinPass(c) : M.gateOn(M.socGK(c)) && !c.thin && c.al !== 0 && (c.gap == null || (c.gap >= -M.SOC.gap && c.gap <= M.SOC.hi)) && (c.p ? (c.p >= M.SOC.minP && c.e >= M.SOC.eMin && c.pr >= M.SOC.minPr) : (c.pr >= 0.62 && c.pr <= 0.75));
   // Ranked by probability; value adds at most 5 points, and picks without a price start a bit lower
   M.socScore = c => c.pr + (c.p ? 0 : -0.03);
   // Top lists only take picks with a price in hand (real or estimated)
@@ -552,7 +557,11 @@
     // 1 Up too: its fair price comes from the goals Pinnacle's 1X2 (and the total) imply, with no weight for our model;
     // our model only has to not be clearly below it. Best of the two by probability.
     if (M.SIMPLE) { const pp = c => c.pin != null ? c.pin : c.mk != null ? c.mk : c.pr;
-      const c = cands.filter(M.socOk).sort((a, b) => pp(b) - pp(a))[0]; if (c && c.pin == null && c.mk != null) c.pr = +c.mk.toFixed(3);
+      // 55%+ (no coin flips), and the favourite's "o empate" counts even when our feed has no price for it (estimated from
+      // Pinnacle; shown with ≈). Dec 18: Lazio o empate (70%) was missing, so Frosinone o empate (54%) came out as the pick.
+      const c = cands.filter(x => M.socOk(x) && pp(x) >= 0.55).sort((a, b) => pp(b) - pp(a))[0]; if (c && c.pin == null && c.mk != null) c.pr = +c.mk.toFixed(3);
+      const lk = gi && M.LOCK[gi.id], lc = lk && cands.find(x => x.k === lk.k && x.side === lk.side && M.socOk(x));
+      if (lc && lc !== c) { if (lc.pin == null && lc.mk != null) lc.pr = +lc.mk.toFixed(3); return [{c: lc, tier: "pin", alt: c ? {lbl: c.lbl, p: pp(c), price: c.p} : {none: 1}}]; }
       return c ? [{c, tier: "pin"}] : []; }
     if (M.PIN) { const c = cands.filter(M.pinPass).sort((a, b) => b.pr - a.pr)[0];
       let u = null; if (gi && gi.pin && gi.mkL && !(gi.H && gi.A && Math.min(gi.H.n, gi.A.n) < 6)) for (const sd of ["H", "A"]) {

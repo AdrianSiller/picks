@@ -174,6 +174,7 @@ svg text{font-family:var(--f-mono)}
 .fx-wl em{font-style:normal;font-size:13px;margin-left:2px;color:var(--fx-mut)}
 .fx-who{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 7px 20px;margin-top:-2px}.fx-who span{font-size:11.5px;padding:2px 7px;border-radius:99px;background:var(--accent-soft);color:var(--ink)}
 .fx-who span b{font-weight:600}.fx-who span.out{text-decoration:line-through;opacity:.6}
+.altn{margin:6px 0 2px;padding:7px 9px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:12.5px;line-height:1.4}.altn b{color:var(--ink)}
 .sxc{width:18px;height:18px;object-fit:contain;vertical-align:middle}
 .sxin{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -393,7 +394,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261216-1900";
+const APP_VERSION = "20261218-1030";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -427,6 +428,10 @@ if (LATEST.learn) window.M.PROP_W = {NBA: (LATEST.learn.NBA || {}).w ?? 0.5, NFL
 const RESULTS = (await getData("data/results.json")) || {days: []};
 // Today's picks as they were before each game started (so they stay visible after kickoff, with their result)
 const SNAP_TODAY = (await getData(`data/snap/${new Date().toLocaleDateString("en-CA", {timeZone: "America/Mexico_City"})}.json`)) || {items: []};
+// Published picks stay the pick of their game (see M.LOCK in model.js): today's and tomorrow's snapshots
+{ const nx = (await getData(`data/snap/${new Date(Date.now() + 864e5).toLocaleDateString("en-CA", {timeZone: "America/Mexico_City"})}.json`)) || {items: []};
+  for (const x of (SNAP_TODAY.items || []).concat(nx.items || [])) if (x.lk && new Date(x.d) > Date.now() && (x.kind === "soc" ? ["1x2", "dc"].includes(x.k) : x.kind === "game" && x.bet !== "tot")) M.LOCK[x.g] = {k: x.k, bet: x.bet, side: x.side}; }
+const altNote = a => !a ? "" : `<div class="altn">⚠️ ${a.none ? "Desde que salió el pick, el mercado ya no ve una opción clara." : `Desde que salió el pick, el mercado se movió: ahora ve más probable <b>${esc(String(a.lbl).replace(" (moneyline)", " · ML"))}</b> (${pct(a.p)}).`} El pick no se cambia; decide tú.</div>`;
 function startedHtml(sp) {
   const now = new Date(), it = SNAP_TODAY.items.filter(x => x.sport === sp && new Date(x.d) <= now);
   if (!it.length) return "";
@@ -587,7 +592,7 @@ function socViewGames() {
           <div class="team" style="text-align:right">${crest(g.home, "soc")}${g.home.abbr}<small>${esc(g.home.name)} · ${g.home.record || ""}</small></div>
         </div>
         ${top ? `<div class="gpick">
-          <div class="gpick-h">${M.PIN ? "Pick · 🎯 Lo más probable" : gp.tier === "safe" || gp.tier === "likely" ? "Pick · 🛡️ Seguro" : gp.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>
+          <div class="gpick-h">${M.PIN ? "Pick · 🎯 Lo más probable" : gp.tier === "safe" || gp.tier === "likely" ? "Pick · 🛡️ Seguro" : gp.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>${altNote(gp && gp.alt)}
           <div class="gpick-main"><span>${esc(top.lbl)}</span><b>${top.p ? (top.est ? "≈" : "") + fx(top.p) : "—"}</b></div>
           <div class="probtxt"><span>Probabilidad estimada <b>${pct(top.pr)}</b></span><span>${window.M.PIN ? `Momio justo <b>${fx(1 / top.pr)}</b>` : `Conviene si tu casa paga <b>${fx(1 / top.pr)}</b> o más`}</span></div>
           ${whyBox(g, top, m, gp.tier)}
@@ -1678,7 +1683,7 @@ function gamePickBox(g, M) {
   else if (isFav) why = `Proyectamos que ${esc(fav.name)} gana por unos ${mg} puntos; es la opción con más probabilidad de pegar.`;
   else why = `Ojo: proyectamos que ${esc(fav.name)} gana (por unos ${mg} puntos), pero la casa lo ve todavía más claro. ${esc(team.name)} pierde más veces de las que gana, pero su momio paga más de lo que debería: es una apuesta de valor, no de favorito.`;
   return `<div class="gpick">
-      <div class="gpick-h">${window.M.PIN ? "Pick · 🎯 Lo más probable" : M.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>
+      <div class="gpick-h">${window.M.PIN ? "Pick · 🎯 Lo más probable" : M.tier === "solid" ? "Pick · ✅ Respaldado" : "Pick · 📖 Lectura"}</div>${altNote(M.alt)}
       <div class="gpick-main"><span>${esc(B.lbl.replace(" (moneyline)", " · ML").replace(" (spread)", ""))}</span><b>${fx(B.price)}</b></div>
       <div class="probtxt"><span>Probabilidad estimada <b>${pct(B.p)}</b></span><span>${window.M.PIN ? `Momio justo <b>${fx(1 / B.p)}</b>` : `Conviene si tu casa paga <b>${fx(1 / B.p)}</b> o más`}</span></div>
       <div class="gpick-why">${why} ${B.e >= 0.01 ? `Supera a la casa por ${Math.round(B.e * 100)} puntos.` : "Su momio es justo para esa probabilidad."}</div>
@@ -1831,7 +1836,7 @@ function quickHtml() {
       const cs = SOC.cands.filter(c => c.g === g.id), gi = socModel[g.id], gps = M.socGamePicks(cs, gi), safe = M.socSafe(cs, gi, g);
       const main = safe[0] || (gps[0] && gps[0].c) || null, up = !main && gps[0] && gps[0].up1 ? gps[0].up1 : null, w = main && M.socWhy(SOC_DATA.teams, g, main, gi);
       const tier = !main ? "mid" : safe[0] === main ? "safe" : gps[0] && gps[0].c === main && gps[0].tier === "read" ? "read" : gps[0] && gps[0].c === main && gps[0].tier === "likely" ? "safe" : (w.back === "ok" || w.back === "form") ? "ok" : "mid";
-      const body = main ? qPick(qShort(main.lbl), fx(main.p), main.pr, tier) : up ? qPick(`1 Up ${up.side === "H" ? g.home.abbr : g.away.abbr}`, "≈" + fx(1 / (up.pr * 1.06)), up.pr, "mid") : (() => {
+      const body = main ? qPick(qShort(main.lbl), (main.est ? "≈" : "") + fx(main.p), main.pr, tier) + altNote(gps[0] && gps[0].alt) : up ? qPick(`1 Up ${up.side === "H" ? g.home.abbr : g.away.abbr}`, "≈" + fx(1 / (up.pr * 1.06)), up.pr, "mid") : (() => {
         // No pick: still show what is most likely (team markets first), clearly marked as not a bet (paused market or price that does not pay)
         if (M.PIN) return `<div class="m-pick"><span class="k">Pick</span><b class="no">Sin pick: ${g.pin && g.pin.h ? "no hay una opción clara con momio que valga la pena" : "todavía no hay momios"}</b></div>`;
         const top = cs.filter(c => c.p && c.pr >= 0.6 && !M.isPl(c)).sort((a, b) => b.pr - a.pr)[0];
@@ -1843,7 +1848,7 @@ function quickHtml() {
     const top = M.topPicks(DATA.cands, S.name), prob = M.probables(DATA.cands, S.name, 6, top), safe = S.name === "NBA" ? M.nbaSafe(DATA.cands) : [];
     for (const g of list) { const parts = [];
       if (S.teams && S.teams[g.home.abbr] && S.teams[g.away.abbr]) { const m = gameModel(g);
-        if (m.play) parts.push(qPick(m.best.lbl.replace(" (moneyline)", " (ML)"), fx(m.best.price), m.best.p, m.tier === "solid" ? "ok" : m.tier === "likely" ? "safe" : "mid"));
+        if (m.play) parts.push(qPick(m.best.lbl.replace(" (moneyline)", " (ML)"), fx(m.best.price), m.best.p, m.tier === "solid" ? "ok" : m.tier === "likely" ? "safe" : "mid") + altNote(m.alt));
         if (m.tot && m.tot.play) parts.push(qPick(`Total ${m.tot.best.lbl.replace("Over", "más de").replace("Under", "menos de")}`, fx(m.tot.best.price), m.tot.best.p, "ok")); }
       if (!parts.length) { const rd = M.propRead(DATA.cands, S.name, g.id); if (rd) parts.push(qPick(`${rd.n} ${(rd.s === "over" ? "más de " : "menos de ") + rd.l + " " + MK[rd.m].lbl}`, fx(rd.p), rd.pr, "read")); }
       if (!parts.length && M.PIN) parts.push(`<div class="m-pick"><span class="k">Pick</span><b class="no">Sin pick: ${g.pin && g.pin.h ? "no hay una opción clara con momio que valga la pena" : "todavía no hay momios"}</b></div>`);

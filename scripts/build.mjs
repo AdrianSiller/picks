@@ -124,7 +124,11 @@ log("latest.json", (JSON.stringify(latest).length / 1024).toFixed(0) + " KB", `N
 
 // Today's snapshot (overwritten by later runs of the same day) and grading of the last 10 days
 // Each pick goes to the snapshot of its game's day (Mexico City), so a late run never mixes tomorrow into today
+// Locks: picks already published (marked lk) for games not started keep being the pick; the model shows changes as a warning
+for (let k = -1; k <= 2; k++) { const d = dloc(new Date(now.getTime() + k * 864e5).toISOString(), "America/Mexico_City"), sn = read(`snap/${d}.json`, null);
+  for (const x of (sn && sn.items) || []) if (x.lk && new Date(x.d) > now && (x.kind === "soc" ? ["1x2", "dc"].includes(x.k) : x.kind === "game" && x.bet !== "tot")) M.LOCK[x.g] = {k: x.k, bet: x.bet, side: x.side}; }
 const items = snapshot(latest, now), byDay = {}, looked = new Set(items.games || []);
+for (const x of items) if ((x.kind === "soc" && ["1x2", "dc"].includes(x.k)) || (x.kind === "game" && x.bet !== "tot")) x.lk = 1;
 for (const x of items) (byDay[dloc(x.d || now.toISOString(), "America/Mexico_City")] = byDay[dloc(x.d || now.toISOString(), "America/Mexico_City")] || []).push(x);
 for (let [d, its] of Object.entries(byDay)) {
   const snap = read(`snap/${d}.json`, null);
