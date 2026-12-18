@@ -30,6 +30,9 @@ export function snapshot(data, now, hours = 30) {
     // The pick of each match (solid or fair) is tracked too, with its tier, to see if the "fair" ones hold up
     const GI = Object.fromEntries(B.games.map(x => [x.id, x]));
     // Every backed pick of each match (main one and the extras, e.g. player shots), with its tier
+    // 1 Up as an extra option (calibrated, estimated fair price): tracked to see if the correction holds
+    for (const g of S.games) { const u = soon(g) && M.SIMPLE ? M.up1Of(GI[g.id]) : null; if (!u) continue; const ab = u.side === "H" ? g.home.abbr : g.away.abbr;
+      items.push({sport: "SOC", kind: "soc", lg: g.lg, d: g.date, pr: u.pr, raw: u.raw, g: g.id, k: "up1", side: u.side, p: +(1 / u.pr).toFixed(2), est: 1, n: `${g.away.abbr} @ ${g.home.abbr}`, lbl: `1 Up ${ab}`, why: "up1x"}); }
     for (const g of S.games) for (const gp of M.socGamePicks(B.cands.filter(c => c.g === g.id), GI[g.id])) if (gp.c) add(gp.c, gp.tier === "solid" ? "game" : gp.tier === "read" ? "read" : gp.tier === "likely" ? "likely" : "fair");
       // 1 Up as the pick of the match: saved too (estimated price, the source does not publish it) so it stays visible after kickoff and gets graded
       else if (gp.up1 && soon(g) && !seen.has(g.id + "up1")) { seen.add(g.id + "up1"); const ab = gp.up1.side === "H" ? g.home.abbr : g.away.abbr;

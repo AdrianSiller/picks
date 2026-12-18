@@ -118,7 +118,11 @@ for (const g of soc.games) { const L = g.lines || {}; if (!L.mlHome) continue; c
 for (const k of Object.keys(open)) if (!seenK.has(k) && now - new Date(open[k].at) > 2 * 864e5) delete open[k];
 write("open.json", open);
 
-const latest = {generatedAt: now.toISOString(), calib: M.CALIB, learn: learned, gates: M.GATES, gateLog, sgoAt: runSgo && key ? now.toISOString() : prev.sgoAt, oddsAt: prev.oddsAtNew || prev.oddsAt, oddsLeft: prev.oddsLeftNew || prev.oddsLeft, oddsPre: prev.oddsPreNew || prev.oddsPre, nba, nfl, soc};
+// 1 Up correction from graded results (predicted vs what happened), shrunk toward the default while there are few
+{ const xs = []; for (const d of read("results.json", {days: []}).days) for (const it of d.items || []) if (it.k === "up1" && it.hit != null && it.pr) xs.push([it.raw || it.pr, it.hit]);
+  if (xs.length >= 20) { const n = xs.length, off = xs.reduce((s, x) => s + x[1] - x[0], 0) / n; M.UP1OFF = +((off * n + -0.045 * 20) / (n + 20)).toFixed(3); }
+  log("1 Up corrección", M.UP1OFF, xs.length); }
+const latest = {generatedAt: now.toISOString(), up1Off: M.UP1OFF, calib: M.CALIB, learn: learned, gates: M.GATES, gateLog, sgoAt: runSgo && key ? now.toISOString() : prev.sgoAt, oddsAt: prev.oddsAtNew || prev.oddsAt, oddsLeft: prev.oddsLeftNew || prev.oddsLeft, oddsPre: prev.oddsPreNew || prev.oddsPre, nba, nfl, soc};
 write("latest.json", latest);
 log("latest.json", (JSON.stringify(latest).length / 1024).toFixed(0) + " KB", `NBA ${nba.games.length} games/${nba.cands.length} props · NFL ${nfl.games.length}/${nfl.cands.length} · soccer ${soc.games.length}`);
 

@@ -82,6 +82,14 @@
   // Dec 18: a pick, once published, stays (M.LOCK, filled from the day's snapshot). If the market later prefers something
   // else (lineups, injuries), the pick is kept and the change is shown as a warning (.alt), never swapped silently.
   M.LOCK = {};
+  // Dec 18: 1 Up is back as an extra option (never the main pick). Its probability comes from the goals the market implies,
+  // corrected by how 1 Ups really did (M.UP1OFF, learned from graded results: Nov 5 - Dec 13 the formula said 79%, hit 74.5%).
+  // The price is not published anywhere, so the app shows the minimum Stake should pay instead.
+  M.UP1OFF = -0.045;
+  M.up1Of = gi => { if (!gi || !gi.mkL || (gi.H && gi.A && Math.min(gi.H.n, gi.A.n) < 6)) return null; let u = null;
+    for (const sd of ["H", "A"]) { const raw = sd === "H" ? M.everAhead(gi.mkL.h, gi.mkL.a, 1) : M.everAhead(gi.mkL.a, gi.mkL.h, 1), pm = sd === "H" ? M.everAhead(gi.lh, gi.la, 1) : M.everAhead(gi.la, gi.lh, 1);
+      const pr = Math.min(0.95, raw + M.UP1OFF); if (pr >= 0.60 && pm >= raw - 0.10 && (!u || pr > u.pr)) u = {side: sd, pr: +pr.toFixed(3), raw: +raw.toFixed(3)}; }
+    return u; };
   // Soccer team goals split by side: unders held +3% in both halves of the log, "team scores" (overs) lost (Nov 23 review)
   M.socGK = c => c.k === "tt" ? `SOC|tt|${c.side}` : `SOC|${c.k}`;
   M.gateKey = (c, sport) => sport === "SOC" ? M.socGK(c) : c.kind === "game" || c.bet ? `${sport}|game|${c.bet || c.kind}` : sport === "NFL" ? "NFL|prop" : `${sport}|${c.m}|${c.s}`;
