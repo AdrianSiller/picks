@@ -262,6 +262,7 @@ function brief(S, g, c, gi) {
     else if (c.k === "btts") { const f = x => x[4] > 0 && x[5] > 0, a = rows(g.home.abbr), b = rows(g.away.abbr); t = `anotaron ambos: ${a.filter(f).length}/${a.length} ${g.home.abbr} · ${b.filter(f).length}/${b.length} ${g.away.abbr}`; }
     else t = (w.lines.find(x => !x.startsWith("Nuestro modelo") && !x.startsWith("Con pago")) || w.lines[0] || "").replace(/ por partido/g, ""); }
   if (c.early >= 0.005) t += ` · anticipado +${Math.round(c.early * 100)}`;
+  if (M.SIMPLE) return {t, b: "🎯", back: w.back}; // simple mode: every pick is the market's most likely; no old "backing" flags
   if (w.back === "market") t += " · lo sostiene el mercado"; if (w.back === "far") t += " · el modelo ve de más";
   return {t, b: BADGE[w.back] || "•", back: w.back};
 }
@@ -282,7 +283,7 @@ function soccer(S, now, hours, day, started = []) {
   // Probables: the backed picks of every match (up to 2 per match) that are not already solid
   const probOf = (gs, skip, n) => { const pool = gs.flatMap(g => M.socGamePicks(B.cands.filter(c => c.g === g.id), GM[g.id]).filter(x => x.c && !skip.includes(x.c)).slice(0, 2).map(x => x.c));
     return pool.filter(backed).sort((a, b) => b.pr - a.pr).slice(0, n); };
-  const tierTxt = (title, top, prob, emptyMsg, flag) => [title, "", ...byGame([...top, ...prob], flag), ...(!top.length && !prob.length ? [emptyMsg] : ["", "<i>✅ nuestros números · 📈 la racha · 🔍 detalle en cada partido</i>"])];
+  const tierTxt = (title, top, prob, emptyMsg, flag) => [title, "", ...byGame([...top, ...prob], flag), ...(!top.length && !prob.length ? [emptyMsg] : ["", (M.SIMPLE ? "<i>🎯 lo más probable según el mercado · 🔍 detalle en cada partido</i>" : "<i>✅ nuestros números · 📈 la racha · 🔍 detalle en cada partido</i>")])];
   const top = M.socTop(B.cands.filter(inDay), G, null, 10).filter(backed), prob = probOf(games, top, Math.max(5, 10 - top.length));
   out.topBets = top.concat(prob).map(c => socBet(G[c.g], c));
   out.top = [...tierTxt(`<b>⚽ Soccer · Top</b>`, top, prob, games.length ? "Ningún partido por jugar tiene un pick respaldado." : "No quedan partidos por empezar.", true), ...startedLines(started, now)].join("\n");
