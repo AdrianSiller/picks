@@ -191,7 +191,7 @@ function players(sp, D, now, hours, started = []) {
   const cands = D.cands.filter(c => soon(G[c.g])), top = M.topPicks(cands, sp), cfg = M.CFG[sp];
   const model = g => D.teams[g.home.abbr] && D.teams[g.away.abbr] ? M.gameModel(g, {...cfg, teams: D.teams, outs: D.outs || {}}) : null;
   const prob = M.probables(cands, sp, Math.max(4, 8 - top.length), top);
-  const topTxt = [`<b>${icon} · picks de hoy</b>`, "", ...(top.length ? top.flatMap(c => [`✅ ${shortPick(sp, c)}`, ...one(sp, c, D, G[c.g])]) : ["Hoy ninguno llega a sólido."]),
+  const topTxt = [`<b>${icon} · picks de hoy</b>`, "", ...(top.length ? top.flatMap(c => [`✅ ${shortPick(sp, c)}`, ...one(sp, c, D, G[c.g])]) : [M.SIMPLE ? "Un pick por partido: lo más probable según el mercado (abajo)." : "Hoy ninguno llega a sólido."]),
     ...(prob.length ? ["", ...prob.flatMap(c => [`🟡 ${shortPick(sp, c)}`, ...one(sp, c, D, G[c.g])])] : []), "", "<i>✅ sólido · 🟡 paga lo justo</i>"];
   const pl = parlay(top);
   if (pl) topTxt.push("", `<b>Parlay más sólido</b>: ${pl.legs.map(c => `${esc(c.n)} ${propLbl(sp, c)}`).join(" + ")} · ${fx(pl.legs[0].p * pl.legs[1].p)} · ${pct(pl.p)}`);
@@ -276,7 +276,7 @@ function soccer(S, now, hours, day, started = []) {
   const byGame = (list, flag) => { const ord = [], m = {}; for (const c of list) { if (!m[c.g]) { m[c.g] = []; ord.push(c.g); } m[c.g].push(c); }
     ord.sort((x, y) => new Date(G[x].date) - new Date(G[y].date)); // by kick-off time
     return ord.flatMap((id, i) => { const g = G[id]; return [...(i ? [""] : []), `${flag ? (FLAG[g.lg] || "⚽") + " " : "🕐 "}<b>${esc(g.away.abbr)} @ ${esc(g.home.abbr)}</b> · ${hora(g.date).replace(/^\S+ /, "")}`, ...m[id].sort((x, y) => (M.isPl(x) - M.isPl(y)) || y.pr - x.pr).map(row)]; }); };
-  const backed = c => !["market", "far"].includes(brief(S, G[c.g], c, GM[c.g]).back);
+  const backed = c => M.SIMPLE || !["market", "far"].includes(brief(S, G[c.g], c, GM[c.g]).back);
   const out = {top: null, leagues: []};
   const inDay = c => G[c.g] && games.includes(G[c.g]);
   // Probables: the backed picks of every match (up to 2 per match) that are not already solid
@@ -296,7 +296,7 @@ function soccer(S, now, hours, day, started = []) {
       // Same main pick as the app: the 🛡️ safest one first when there is one
       const gps0 = M.socGamePicks(B.cands.filter(c => c.g === g.id), m), sf = M.socSafe(B.cands.filter(c => c.g === g.id), m, g)[0];
       const gps = sf ? [{c: sf, tier: "solid"}, ...gps0.filter(x => x.c !== sf)] : gps0, extras = gps.slice(1).map(x => x.c).filter(Boolean).slice(0, 3);
-      const gp = gps[0] || null, best = gp && gp.c, TIER = {solid: "✅ Pick sólido", fair: "🟡 Pick del partido", up1: "🟡 Pick del partido"};
+      const gp = gps[0] || null, best = gp && gp.c, TIER = {solid: "✅ Pick sólido", fair: "🟡 Pick del partido", up1: "🟡 Pick del partido", pin: "🎯 Lo más probable"};
       const upTxt = gp && gp.up1 ? `1 Up ${gp.up1.side === "H" ? g.home.abbr : g.away.abbr} · ${pct(gp.up1.pr)} · momio estimado ≈${fx(up1Price(gp.up1.pr))} (conviene desde ${fx(1 / gp.up1.pr)})` : null;
       if (gp) L.push(`🎯 <b>${TIER[gp.tier]}</b>: ${best ? `${esc(best.lbl)} · <b>${(best.est ? "≈" : "") + fx(best.p)}</b> · ${pct(best.pr)}` : esc(upTxt)}`,
         ...(gp.tier === "fair" ? ["   <i>Es lo más probable del partido; paga lo justo (la casa se queda su comisión normal), no tiene valor extra.</i>"] : gp.tier === "up1" ? ["   <i>Momio estimado: la fuente no publica el 1 Up. Si tu casa paga más que el estimado, mejor.</i>"] : []));
@@ -446,6 +446,7 @@ function safeView(latest, now) {
     for (const c of M.nbaSafe(D.cands.filter(c => G[c.g] && soon(G[c.g].date)))) { if (per.has(c.aid) || per.size >= 6) continue; per.add(c.aid); const g = G[c.g];
       list.push({...c, sport: "NBA", d: g.date, head: `🏀 ${g.away.abbr} @ ${g.home.abbr} · ${hora(g.date)}`, lbl: `${c.n} ${c.s === "over" ? "Over" : "Under"} ${c.l} ${SH[c.m] || c.m}`, why: [shortProp("NBA", c, D, g, 1)[0] ? shortProp("NBA", c, D, g, 1)[0].replace(/^- /, "") : "", `Modelo ${pct(c.pm)} · casa ${pct(c.mkB)}`].filter(Boolean), bet: propBet("NBA", c, g.date)}); } }
   list.sort((a, b) => new Date(a.d) - new Date(b.d) || b.pr - a.pr);
+  if (M.SIMPLE) return {txt: "<b>🛡️ Más seguros</b>\n\nYa no hay lista aparte: cada pick es lo más probable según el mercado, con su porcentaje. Los de 75%+ son los más seguros.", bets: []};
   if (!list.length) return {txt: "<b>🛡️ Más seguros</b>\n\nAhorita ningún pick cumple las reglas estrictas (72%+, modelo y casa de acuerdo, historial completo, sin suplentes). Mejor no forzar.", bets: []};
   const L = ["<b>🛡️ Más seguros</b>", "<i>Solo mercados de bajo riesgo · 72%+ · modelo y casa de acuerdo · historial completo · sin suplentes</i>", ""];
   let last = ""; for (const c of list) { if (c.head !== last) { L.push(...(last ? [""] : []), `<b>${esc(c.head)}</b>`); last = c.head; }

@@ -176,6 +176,7 @@ svg text{font-family:var(--f-mono)}
 .fx-who span b{font-weight:600}.fx-who span.out{text-decoration:line-through;opacity:.6}
 .mkb{margin:8px 0;font-size:12.5px}.mkb-t{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}.mkb-bar{display:flex;height:8px;border-radius:6px;overflow:hidden;gap:2px}.mkb-l{display:flex;justify-content:space-between;gap:6px;margin-top:4px;color:var(--muted)}.mkb-l b{color:var(--ink)}
 .m-up1{margin-top:4px;font-size:12.5px;color:var(--good);font-weight:600}
+.era-r{display:grid;grid-template-columns:1.3fr .8fr 1.2fr .7fr;gap:6px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.era-r b{font-family:var(--f-mono)}.era-r small{color:var(--muted)}
 .altn{margin:6px 0 2px;padding:7px 9px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:12.5px;line-height:1.4}.altn b{color:var(--ink)}
 .sxc{width:18px;height:18px;object-fit:contain;vertical-align:middle}
 .sxin{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
@@ -396,7 +397,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261218-1100";
+const APP_VERSION = "20261218-1130";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -581,10 +582,10 @@ function socViewPicks() {
   if (filt.game) { const g = socGames[filt.game]; const list = SOC.cands.filter(c => c.g === filt.game && socOk(c)).sort((a, b) => socScore(b) - socScore(a));
     return `<p class="lead">Picks de ${esc(g.away.name)} @ ${esc(g.home.name)}.</p>` + (list.length ? list.map(socCard).join("") : `<div class="card meta" style="cursor:default">Sin picks con sustento suficiente en este partido. Revisa la proyección en Partidos.</div>`); }
   const top = socTopFor(filt.lg);
-  return resultsHtml() + `<p class="lead">Liga MX, La Liga, Premier, Bundesliga, Serie A, Ligue 1, Champions, Europa League y Nations League de los próximos días. Cada pick muestra cuántas veces se habría cumplido en los últimos partidos de cada equipo y lo compara con la casa. Toca uno para ver la proyección del partido.</p>` + (top.length ? `<h3 class="sub">✅ Sólidos</h3>` + top.map(socCard).join("") : "") + (() => {
+  return resultsHtml() + `<p class="lead">${M.SIMPLE ? "Los picks más probables de los próximos días, uno por partido, según el mercado (Pinnacle cuando hay). Toca uno para ver el partido." : "Liga MX, La Liga, Premier, Bundesliga, Serie A, Ligue 1, Champions, Europa League y Nations League de los próximos días. Cada pick muestra cuántas veces se habría cumplido en los últimos partidos de cada equipo y lo compara con la casa. Toca uno para ver la proyección del partido."}</p>` + (top.length ? `<h3 class="sub">${M.SIMPLE ? "🎯 Los más probables" : "✅ Sólidos"}</h3>` + top.map(socCard).join("") : "") + (() => {
     // Probables: the backed picks of each match (up to 2) that are not already solid
     const gs = SOC_DATA.games.filter(g => (!filt.lg || g.lg === filt.lg) && inDay(g)), pool = gs.flatMap(g => M.socGamePicks(SOC.cands.filter(c => c.g === g.id), socModel[g.id]).filter(x => x.c && !top.includes(x.c)).slice(0, 2).map(x => x.c)).sort((a, b) => b.pr - a.pr).slice(0, Math.max(5, 10 - top.length));
-    return pool.length ? `<h3 class="sub">🟡 También probables <span class="meta">(pagan lo justo)</span></h3>` + pool.map((c, i) => socCard(c, top.length + i)).join("") : (top.length ? "" : `<div class="card meta" style="cursor:default">Ningún partido tiene un pick respaldado.</div>`); })() + startedHtml("SOC");
+    return pool.length ? `<h3 class="sub">${M.SIMPLE ? "Más picks" : `🟡 También probables <span class="meta">(pagan lo justo)</span>`}</h3>` + pool.map((c, i) => socCard(c, top.length + i)).join("") : (top.length ? "" : `<div class="card meta" style="cursor:default">Ningún partido tiene un pick respaldado.</div>`); })() + startedHtml("SOC");
 }
 function socViewGames() {
   const order = ["Liga MX", "La Liga", "Premier", "Bundesliga", "Serie A", "Ligue 1", "Champions", "Europa", "Nations League", "Concacaf NL"];
@@ -639,7 +640,7 @@ function socViewGames() {
           <div><span>Corners esp.</span><b>${m.lc.toFixed(1)}${cl ? ` · línea ${cl}` : ""}</b></div>
         </div>
         <h3 class="sub">1 Up (se paga si va arriba por 1 gol en cualquier momento)</h3>
-        ${[g.home, g.away].map((t, i) => { const p = i ? m.up1A : m.up1H; return `<div class="mini"><span><b>1 Up ${esc(t.name)}</b><br><span class="meta">Conviene si tu casa paga ${fx(1 / p)} o más</span></span><span class="r"><b>${pct(p)}</b></span></div>`; }).join("")}
+        ${[g.home, g.away].map((t, i) => { const p = M.SIMPLE && m.mkL ? Math.min(0.95, (i ? M.everAhead(m.mkL.a, m.mkL.h, 1) : M.everAhead(m.mkL.h, m.mkL.a, 1)) + M.UP1OFF) : i ? m.up1A : m.up1H; return `<div class="mini"><span><b>1 Up ${esc(t.name)}</b><br><span class="meta">Conviene si tu casa paga ${fx(1 / p)} o más</span></span><span class="r"><b>${pct(p)}</b></span></div>`; }).join("")}
         <h3 class="sub">Cómo llegan (últimos 5)</h3>
         <div class="tablewrap"><table class="form"><tbody>
           <tr><th>${g.away.abbr}<small>visita</small></th><td class="dots">${form(g.away)}</td></tr>
@@ -977,6 +978,7 @@ function resultsHtml() {
 // 🧠 What the model is learning: types of pick paused / back on by themselves from the log (scripts/gates.mjs)
 const GATE_NAME = {"NFL|prop": "Props de jugadores NFL", "NBA|3PM|over": "Overs de triples NBA", "NBA|3PM|under": "Unders de triples NBA", "NBA|REB|over": "Overs de rebotes NBA", "NBA|REB|under": "Unders de rebotes NBA", "NBA|AST|over": "Overs de asistencias NBA", "NBA|AST|under": "Unders de asistencias NBA", "NBA|PTS|over": "Overs de puntos NBA", "NBA|PTS|under": "Unders de puntos NBA", "NBA|game|ml": "ML NBA", "NBA|game|sp": "Spread NBA", "NBA|game|tot": "Total NBA", "NFL|game|ml": "ML NFL", "NFL|game|sp": "Spread NFL", "NFL|game|tot": "Total NFL", "SOC|dc": "Doble oportunidad", "SOC|dc1h": "Doble oportunidad 1T", "SOC|tot": "Goles del partido", "SOC|tt": "Goles por equipo", "SOC|tt|O": "Que un equipo anote (over por equipo)", "SOC|tt|U": "Under de goles por equipo", "SOC|pshot": "Tiros de jugador", "SOC|psot": "Tiros a puerta de jugador", "SOC|pgoal": "Gol de jugador", "SOC|1x2": "Resultado", "SOC|hc": "Handicap", "SOC|btts": "Ambos anotan", "SOC|tc": "Corners de equipo", "SOC|cor": "Corners"};
 function learnHtml() {
+  if (M.SIMPLE) return "";
   const G = LATEST.gates || {}, off = Object.entries(G).filter(([, v]) => !v.on), L = (LATEST.gateLog || []).slice(-6).reverse(); if (!off.length && !L.length) return "";
   const nm = k => GATE_NAME[k] || k, sh = v => v.S && v.S.n ? ` · en la sombra: ${v.S.h} de ${v.S.n} desde la pausa (necesita ${Math.round((v.S.be || 0) * 100)}%)` : "";
   return `<details class="card" style="cursor:default"><summary style="cursor:pointer;font-weight:600">⏸️ Tipos de pick en pausa (${off.length}) <span class="meta" style="font-weight:400">· toca para ver</span></summary>
@@ -1435,10 +1437,16 @@ function viewPerf() {
     return `<h3 class="sub">Por día</h3><div class="tablewrap"><table class="opts perf"><tbody>${list.filter(d => rows.some(x => x.date === d)).map(d => { const r = rows.filter(x => x.date === d); const t = T(r);
       return `<tr><td>${esc(dname(d))}</td><td>${t.w}/${t.n}</td><td>${bar(t)} ${Math.round(t.pct * 100)}%</td><td class="${t.u >= 0 ? "pos" : "neg"}">${uTxt(t.u)}</td></tr>`; }).join("")}</tbody></table></div>
       <div class="note">Del más reciente al más antiguo. Solo aparecen los días con picks de ${esc(S.name)}${sp === "NFL" ? " (la NFL juega sobre todo jueves, domingo y lunes)" : ""}; si falta un día es porque no hubo partidos o ningún pick pasó los filtros.</div>`; };
-  return learnHtml() + `<div class="card" style="cursor:default">${closeHtml(sp)}
+  // Since the simple mode (Dec 14): only the main pick of each game, and 1 Up apart (its price is estimated)
+  const era = (() => { if (!M.SIMPLE) return ""; const E = all.filter(x => x.date >= "2026-12-14"), main = E.filter(x => x.k !== "up1"), up = E.filter(x => x.k === "up1"), mine = main.filter(x => x.sport === sp);
+    const ln = (lbl, r) => { if (!r.length) return ""; const t = T(r), exp = r.filter(x => x.pr).reduce((s, x) => s + x.pr, 0) / (r.filter(x => x.pr).length || 1);
+      return `<div class="era-r"><span>${lbl}</span><b>${t.w} de ${t.n}</b><span>${Math.round(t.pct * 100)}% <small>(prometían ${Math.round(exp * 100)}%)</small></span><span class="${t.u >= 0 ? "pos" : "neg"}">${uTxt(t.u)}</span></div>`; };
+    return `<div class="card" style="cursor:default"><h3 class="sub" style="margin-top:0">Desde el modo simple (14 dic)</h3>${ln(esc(S.name), mine)}${ln("Todos los deportes", main)}${sp === "SOC" || true ? ln("1 Up (opción extra)", up.filter(x => x.date >= "2026-12-18")) : ""}
+      <div class="note" style="margin-top:6px">Lo que cuenta para saber si la app sirve como está hoy. "Prometían" = el promedio de la probabilidad que mostró la app; si pegan cerca de eso, los porcentajes son confiables. El 1 Up no tiene momio publicado, así que solo importa el porcentaje.</div></div>`; })();
+  return era + learnHtml() + `<div class="card" style="cursor:default">${closeHtml(sp)}
       <div class="perf-top"><div><small>${esc(S.name)}</small><b>${ME.w} de ${ME.n}</b><span>${Math.round(ME.pct * 100)}% · <span class="${ME.u >= 0 ? "pos" : "neg"}">${uTxt(ME.u)}</span></span></div>
       <div><small>Todos los deportes</small><b>${ALL.w} de ${ALL.n}</b><span>${Math.round(ALL.pct * 100)}% · <span class="${ALL.u >= 0 ? "pos" : "neg"}">${uTxt(ALL.u)}</span></span></div></div>
-      <div class="note">Unidades: 1 a cada pick (sin momio se toma 1.91). Con momios de 1.50–1.80 hay que pegar 55–67% para ganar. Desde el ${dname(days[days.length - 1].date)}; con pocos días, toma las tendencias con calma.<br>Fuentes: ${esc(S.src || "")}</div>
+      <div class="note">Histórico completo, incluye los sistemas anteriores (antes del 14 dic). Unidades: 1 a cada pick (sin momio se toma 1.91). Con momios de 1.50–1.80 hay que pegar 55–67% para ganar. Desde el ${dname(days[days.length - 1].date)}.<br>Fuentes: ${esc(S.src || "")}</div>
     </div>
     ${rows.length ? `<div class="card" style="cursor:default">
       ${dayTable()}
@@ -1590,7 +1598,7 @@ const topNow = () => filt.day ? M.topPicks(DATA.cands.filter(c => games[c.g] && 
 function favML(g, m) {
   const side = m.margin >= 0 ? "H" : "A", o = m.opts.find(x => x.kind === "ml" && x.side === side); if (!o) return null;
   const v = o.e >= -0.015 ? "fair" : o.e >= -0.04 ? "meh" : "bad";
-  return {o, v, t: side === "H" ? g.home.abbr : g.away.abbr, lbl: {fair: "precio justo", meh: "un poco caro", bad: "caro, evitar"}[v]};
+  return {o, v, t: side === "H" ? g.home.abbr : g.away.abbr, lbl: window.M.SIMPLE ? (o.price < 1.15 ? "paga muy poco" : "partido parejo") : {fair: "precio justo", meh: "un poco caro", bad: "caro, evitar"}[v]};
 }
 // One line per game with the moneyline / spread pick, without opening the detail
 function gameLinesHtml() {
@@ -1604,11 +1612,12 @@ function gameLinesHtml() {
         ? `<span class="gl-p gl-none">Sin pick<small class="v-${fv.v}">${esc(fv.t)} ML · ${fv.lbl}</small></span><span class="gl-o"><b class="v-${fv.v}">${fx(fv.o.price)}</b><small>${pct(fv.o.p)}</small></span>`
         : `<span class="gl-p gl-none">Sin pick</span><span class="gl-o"><small>${m.margin >= 0 ? esc(g.home.abbr) : esc(g.away.abbr)} por ${Math.abs(m.margin).toFixed(1)}</small></span>`; })()}</button>`; }).join("");
   const n = gs.filter(g => ms.get(g.id).play).length;
-  return `<details class="card glist" style="cursor:default" open><summary>Moneyline y spread · ${n} pick${n === 1 ? "" : "s"} de ${gs.length} partidos</summary>${rows}<div class="meta" style="margin-top:6px">Toca un partido para ver por qué. "Sin pick": ninguna opción paga más de lo que debería. Abajo va el moneyline del favorito con nuestra probabilidad: <b class="v-fair">precio justo</b> (si te late, no te cobran de más), <b class="v-meh">un poco caro</b> o <b class="v-bad">caro</b> (a la larga pierde aunque gane seguido).</div></details>`;
+  return `<details class="card glist" style="cursor:default" open><summary>Moneyline y spread · ${n} pick${n === 1 ? "" : "s"} de ${gs.length} partidos</summary>${rows}<div class="meta" style="margin-top:6px">Toca un partido para ver por qué. ${window.M.SIMPLE ? `"Sin pick": el favorito paga menos de 1.15 o el partido está muy parejo (nada llega a 55%).` : `"Sin pick": ninguna opción paga más de lo que debería.`} Abajo va el moneyline del favorito con nuestra probabilidad: <b class="v-fair">precio justo</b> (si te late, no te cobran de más), <b class="v-meh">un poco caro</b> o <b class="v-bad">caro</b> (a la larga pierde aunque gane seguido).</div></details>`;
 }
 function viewPicks() {
   if (filt.game) { const list = onePer(DATA.cands.filter(c => c.g === filt.game).sort((a, b) => score(b) - score(a))).slice(0, 10); const g = games[filt.game];
     return `<p class="lead">Picks de ${esc(g.away.name)} @ ${esc(g.home.name)}, ordenados por solidez.</p>` + (list.length ? list.map(pickCard).join("") : `<div class="card meta" style="cursor:default">Sin props con sustento suficiente en este partido.</div>`); }
+  if (window.M.SIMPLE) return resultsHtml() + `<p class="lead">Un pick por partido: lo más probable según el mercado (Pinnacle cuando hay), con momio de 1.15+ en moneyline y 55% o más. Toca un partido para ver la ficha.</p>` + gameLinesHtml() + startedHtml(S.name);
   return resultsHtml() + `<p class="lead">Ordenados por solidez: qué tanto se ha cumplido la línea en la temporada, los últimos 10 y la temporada pasada, más el margen del promedio sobre la línea.${S.name === "NFL" ? " Si un pick no trae momio es porque las casas tienen otra línea; revísalo en tu casa." : ""} Toca un pick para ver sus últimos juegos.</p>` + gameLinesHtml() + (() => { const t = topNow(), pb = window.M.probables(DATA.cands.filter(c => games[c.g] && inDay(games[c.g])), S.name, Math.max(4, 8 - t.length), t);
     return (t.length ? `<h3 class="sub">✅ Sólidos</h3>` + t.map(pickCard).join("") : `<div class="card meta" style="cursor:default">Hoy ningún prop llega a sólido.</div>`) + (pb.length ? `<h3 class="sub">🟡 También probables <span class="meta">(pagan lo justo)</span></h3>` + pb.map((c, i) => pickCard(c, t.length + i)).join("") : ""); })() + startedHtml(S.name);
 }
