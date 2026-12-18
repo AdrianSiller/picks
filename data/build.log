@@ -1,18 +1,16 @@
-[9s] NBA ok
-[11s] NBA zonas ok
-[11s] NBA zonas {"new":0,"pending":0,"games":164,"teams":30}
-[16s] NFL ok
-fotmob xG: 0 de 74 equipos
+[11s] NBA ok
+[12s] NBA zonas ok
+[12s] NBA zonas {"new":0,"pending":0,"games":164,"teams":30}
+[19s] NFL ok
+fotmob xG: 0 de 72 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[136s] Soccer ok
-[136s] OddsAPI ok
-[136s] OddsAPI {"calls":1,"left":"299","pre":true}
-[136s] gates NBA|game|sp, SOC|1x2, SOC|dc, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[136s] calibración {"_n":7625,"NBA|prop|over":0.036,"NBA|prop|under":0.014,"NBA|game":-0.034,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0,"SOC|dc1h":-0.03,"SOC|tot":0.011,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.076,"SOC|pshot":-0.08,"SOC|btts":-0.019,"SOC|1x2":-0.053,"SOC|hc":0.017,"SOC|cor":0.027,"SOC|pgoal":-0.018}
-[136s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":867},"NFL":{"w":0.69,"raw":0.9,"n":268}}
-[136s] 1 Up corrección -0.044 55
-[136s] latest.json 1098 KB NBA 12 games/137 props · NFL 15/226 · soccer 37
-[137s] candidatos guardados 3142
-[137s] grade 2026-12-18 ok
-[138s] bot.json ok
-[138s] done
+[140s] Soccer ok
+[140s] gates SOC|up1, SOC|dc, NBA|game|sp, SOC|1x2, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[140s] calibración {"_n":7625,"NBA|prop|over":0.036,"NBA|prop|under":0.014,"NBA|game":-0.034,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0,"SOC|dc1h":-0.03,"SOC|tot":0.011,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.076,"SOC|pshot":-0.08,"SOC|btts":-0.019,"SOC|1x2":-0.053,"SOC|hc":0.017,"SOC|cor":0.027,"SOC|pgoal":-0.018}
+[140s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":867},"NFL":{"w":0.69,"raw":0.9,"n":268}}
+[140s] 1 Up corrección -0.039 56
+[140s] latest.json 1089 KB NBA 12 games/138 props · NFL 15/231 · soccer 36
+[141s] candidatos guardados 3059
+[141s] grade 2026-12-18 ok
+[142s] bot.json ok
+[142s] done
