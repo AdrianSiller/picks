@@ -4,13 +4,17 @@
 [17s] NFL ok
 fotmob xG: 0 de 78 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[140s] Soccer ok
-[140s] gates NBA|game|sp, SOC|1x2, SOC|dc, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[140s] calibración {"_n":7625,"NBA|prop|over":0.036,"NBA|prop|under":0.014,"NBA|game":-0.034,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0,"SOC|dc1h":-0.03,"SOC|tot":0.011,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.076,"SOC|pshot":-0.08,"SOC|btts":-0.019,"SOC|1x2":-0.053,"SOC|hc":0.017,"SOC|cor":0.027,"SOC|pgoal":-0.018}
-[140s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":867},"NFL":{"w":0.69,"raw":0.9,"n":268}}
-[140s] 1 Up corrección -0.044 55
-[140s] latest.json 1130 KB NBA 12 games/140 props · NFL 15/226 · soccer 39
-[141s] candidatos guardados 3321
-[142s] grade 2026-12-18 ok
-[142s] bot.json ok
-[142s] done
+[138s] Soccer ok
+[142s] SGO NFL ok
+[142s] SGO NFL priced 218
+[142s] SGO UCL ok
+[142s] SGO UCL matched 0
+[142s] gates NBA|game|sp, SOC|1x2, SOC|dc, SOC|up1, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[142s] calibración {"_n":7625,"NBA|prop|over":0.036,"NBA|prop|under":0.014,"NBA|game":-0.034,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0,"SOC|dc1h":-0.03,"SOC|tot":0.011,"SOC|tt":0.017,"SOC|tc":-0.047,"SOC|psot":-0.076,"SOC|pshot":-0.08,"SOC|btts":-0.019,"SOC|1x2":-0.053,"SOC|hc":0.017,"SOC|cor":0.027,"SOC|pgoal":-0.018}
+[142s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":867},"NFL":{"w":0.69,"raw":0.9,"n":268}}
+[142s] 1 Up corrección -0.044 55
+[142s] latest.json 1128 KB NBA 12 games/138 props · NFL 15/226 · soccer 39
+[143s] candidatos guardados 3328
+[143s] grade 2026-12-18 ok
+[144s] bot.json ok
+[144s] done
