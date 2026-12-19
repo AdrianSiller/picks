@@ -1,16 +1,20 @@
-[5s] NBA ok
-[7s] NBA zonas ok
-[7s] NBA zonas {"new":0,"pending":0,"games":176,"teams":30}
-[19s] NFL ok
+[3s] NBA ok
+[5s] NBA zonas ok
+[5s] NBA zonas {"new":0,"pending":0,"games":176,"teams":30}
+[14s] NFL ok
 fotmob xG: 0 de 38 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[141s] Soccer ok
-[141s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|sp, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[141s] calibración {"_n":7687,"NBA|prop|over":0.037,"NBA|prop|under":0.012,"NBA|game":-0.031,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0.001,"SOC|dc1h":-0.03,"SOC|tot":0.012,"SOC|tt":0.017,"SOC|tc":-0.046,"SOC|psot":-0.075,"SOC|pshot":-0.08,"SOC|btts":-0.02,"SOC|1x2":-0.05,"SOC|cor":0.021,"SOC|hc":0.017,"SOC|pgoal":-0.018}
-[141s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":980},"NFL":{"w":0.69,"raw":0.9,"n":268}}
-[141s] 1 Up corrección -0.013 66
-[141s] latest.json 683 KB NBA 4 games/43 props · NFL 15/235 · soccer 19
-[141s] candidatos guardados 1685
-[142s] grade 2026-12-19 ok
-[142s] bot.json ok
-[142s] done
+[131s] Soccer ok
+[135s] SGO NFL ok
+[135s] SGO NFL priced 225
+[135s] SGO UCL ok
+[135s] SGO UCL matched 0
+[135s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|sp, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[135s] calibración {"_n":7687,"NBA|prop|over":0.037,"NBA|prop|under":0.012,"NBA|game":-0.031,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0.001,"SOC|dc1h":-0.03,"SOC|tot":0.012,"SOC|tt":0.017,"SOC|tc":-0.046,"SOC|psot":-0.075,"SOC|pshot":-0.08,"SOC|btts":-0.02,"SOC|1x2":-0.05,"SOC|cor":0.021,"SOC|hc":0.017,"SOC|pgoal":-0.018}
+[135s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":980},"NFL":{"w":0.69,"raw":0.9,"n":268}}
+[135s] 1 Up corrección -0.005 68
+[135s] latest.json 707 KB NBA 4 games/49 props · NFL 15/235 · soccer 19
+[136s] candidatos guardados 1719
+[136s] grade 2026-12-19 ok
+[136s] bot.json ok
+[136s] done
