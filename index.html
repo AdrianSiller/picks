@@ -177,6 +177,13 @@ svg text{font-family:var(--f-mono)}
 .mkb{margin:8px 0;font-size:12.5px}.mkb-t{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}.mkb-bar{display:flex;height:8px;border-radius:6px;overflow:hidden;gap:2px}.mkb-l{display:flex;justify-content:space-between;gap:6px;margin-top:4px;color:var(--muted)}.mkb-l b{color:var(--ink)}
 .m-up1{margin-top:4px;font-size:12.5px;color:var(--good);font-weight:600}
 .era-r{display:grid;grid-template-columns:1.3fr .8fr 1.2fr .7fr;gap:6px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.era-r b{font-family:var(--f-mono)}.era-r small{color:var(--muted)}
+.fx-tap{cursor:pointer}.fx-tap.sel .fx-cell{stroke:var(--ink);stroke-width:1.1;stroke-dasharray:none}
+.fx-zp{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);animation:fxIn .25s ease}
+.zp-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.zp-h b{font-size:15px}.zp-st{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.zp-st.v{color:var(--good);border-color:var(--good)}.zp-st.w{color:var(--warn);border-color:var(--warn)}
+.zp-d{font-size:12.5px;color:var(--muted);margin:6px 0 4px}.zp-d b{color:var(--ink)}
+.zp-r{display:grid;grid-template-columns:1fr 52px 52px 44px;gap:6px;padding:5px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
+.zp-r.run{grid-template-columns:1fr 70px 48px}.zp-r span{font-family:var(--f-mono);text-align:right}.zp-r.zp-hd{font-size:10.5px;color:var(--muted);text-transform:uppercase;border-top:0}.zp-r.zp-hd b{font-weight:500}.zp-r.out{opacity:.55;text-decoration:line-through}
 .altn{margin:6px 0 2px;padding:7px 9px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:12.5px;line-height:1.4}.altn b{color:var(--ink)}
 .sxc{width:18px;height:18px;object-fit:contain;vertical-align:middle}
 .sxin{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
@@ -397,7 +404,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261219-1845";
+const APP_VERSION = "20261220-1530";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1297,7 +1304,7 @@ function fichaHtml(g) {
     const share = (t, d) => { const o = PT[t.abbr].o, tot = zs.reduce((s, z) => s + o[z][1], 0) || 1; return Math.round(weak(d).reduce((s, z) => s + o[z][1], 0) / tot * 100); };
     const shA = share(A, H), shH = share(H, A); s2 = Math.abs(shA - shH) < 12 ? s2 : sideOf(shA > shH ? A : H); votes[1] = s2;
     const field = (t, d) => { const o = PT[t.abbr].o, k = {v: "var(--good)", w: "var(--warn)", n: "var(--muted)"}, fo = {v: 0.5, w: 0.25, n: 0.07};
-      const cell = (z, x, y, w, h, n) => { const st = zst(t, d, z); return `<g class="fx-zone" style="animation-delay:${n * 0.1}s"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${k[st]}" fill-opacity="${fo[st]}" stroke="${st === "v" ? k.v : "var(--line)"}" stroke-width="${st === "v" ? 0.7 : 0.3}"/>
+      const cell = (z, x, y, w, h, n) => { const st = zst(t, d, z); return `<g class="fx-zone fx-tap" data-nz="${t.abbr}|${z}" style="animation-delay:${n * 0.1}s"><rect class="fx-cell" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${k[st]}" fill-opacity="${fo[st]}" stroke="${st === "v" ? k.v : "var(--line)"}" stroke-width="${st === "v" ? 0.7 : 0.3}"/>
         <text x="${x + w / 2}" y="${y + h / 2 + 0.6}" text-anchor="middle" font-size="4.2" font-weight="700" font-family="var(--f-mono)" fill="var(--ink)">${o[z][1].toFixed(0)}</text>
         <text x="${x + w / 2}" y="${y + h / 2 + 4.4}" text-anchor="middle" font-size="2.1" font-family="var(--f-body)" fill="var(--muted)">yd/partido</text></g>`; };
       let g2 = `<svg viewBox="-1 -5 62 70" style="width:100%;display:block;margin-top:8px"><rect x="-0.5" y="-0.5" width="61" height="61.5" rx="2" fill="var(--surface)"/>
@@ -1313,7 +1320,14 @@ function fichaHtml(g) {
     const zrow = (t, d) => zs.filter(z => zst(t, d, z) !== "n").map(z => { const st = zst(t, d, z), dd = PT[d.abbr].d[z], who = st === "n" ? [] : ((PZ.p || {})[t.abbr] || []).filter(x => x[1][z] && x[1][z][1] >= 3).sort((x, y) => y[1][z][1] - x[1][z][1]).slice(0, 3);
       return `<div class="fx-zr ${st}"><i></i><span>${NZN[z]}</span><b>${PT[t.abbr].o[z][1].toFixed(0)}</b><small>permite <em>${dd[2].toFixed(1)}</em> · prom. ${PL[z].ypp.toFixed(1)}</small></div>
         ${who.length ? `<div class="fx-who">${who.map(x => `<span class="${isOut(t, x[0]) ? "out" : ""}"><b>${esc(x[0])}</b> ${x[1][z][1].toFixed(0)} yd${isOut(t, x[0]) ? " · baja" : ""}</span>`).join("")}</div>` : ""}`; }).join("");
-    const card = (t, d, sh) => `<div class="fx-box ${col(t)}"><div class="fx-bh">${tag(t)}<small>de cada 100 yardas, salen de zonas donde ${esc(d.abbr)} defiende mal</small><b>${sh}</b></div>${field(t, d)}
+    // Tap a box: who gets the ball there (targets / catches / yards per game, or carries for runs) and how the rival defends it
+    const panel = (t, d, z) => { const run = z[0] === "R", dd = PT[d.abbr].d[z], st = zst(t, d, z);
+      const who = ((PZ.p || {})[t.abbr] || []).filter(x => x[1][z] && x[1][z][0] >= 0.3).sort((x, y) => y[1][z][0] - x[1][z][0] || y[1][z][1] - x[1][z][1]).slice(0, 6);
+      const rows = who.map(x => { const v = x[1][z], out = isOut(t, x[0]); return `<div class="zp-r ${run ? "run" : ""} ${out ? "out" : ""}"><b>${esc(x[0])}${out ? " · baja" : ""}</b><span>${v[0].toFixed(1)}</span>${run ? "" : `<span>${(v[2] != null ? v[2] : 0).toFixed(1)}</span>`}<span>${v[1].toFixed(0)}</span></div>`; }).join("");
+      return `<div class="fx-zp" data-zp="${t.abbr}|${z}" hidden><div class="zp-h"><b>${NZN[z]}</b><span class="zp-st ${st}">${st === "v" ? "ventaja" : st === "w" ? `${esc(d.abbr)} defiende mal` : "normal"}</span></div>
+        <div class="zp-d">${esc(d.abbr)} permite <b>${dd[2].toFixed(1)}</b> yd por jugada aquí (promedio ${PL[z].ypp.toFixed(1)}) en ${dd[0].toFixed(1)} jugadas por partido.</div>
+        ${rows ? `<div class="zp-r zp-hd ${run ? "run" : ""}"><b>${run ? "Corredor" : "Receptor"}</b><span>${run ? "acarreos" : "targets"}</span>${run ? "" : "<span>recep.</span>"}<span>yd</span></div>${rows}<small class="fx-sub">Por partido, últimos ${PT[t.abbr].g}. ${run ? "" : "Targets = pases que le lanzaron."}</small>` : `<small class="fx-sub">Nadie de ${esc(t.abbr)} juega seguido por esta zona.</small>`}</div>`; };
+    const card = (t, d, sh) => `<div class="fx-box ${col(t)}"><div class="fx-bh">${tag(t)}<small>de cada 100 yardas, salen de zonas donde ${esc(d.abbr)} defiende mal</small><b>${sh}</b></div>${field(t, d)}<small class="fx-sub" style="text-align:center">👆 Toca un recuadro para ver quién recibe ahí</small>${zs.map(z => panel(t, d, z)).join("")}
       <div class="fx-zl"><span class="v"><i></i>${esc(t.abbr)} ataca mucho por ahí y ${esc(d.abbr)} defiende mal</span><span class="w"><i></i>${esc(d.abbr)} defiende mal</span></div>
       <div class="fx-zt"><div class="fx-zh"><span>Zonas marcadas</span><b>yd/p</b><small>${esc(d.abbr)} permite por jugada</small></div>${zrow(t, d) || `<small class="fx-sub">${esc(d.abbr)} no tiene zonas débiles claras.</small>`}</div>
       <small class="fx-sub">Debajo de cada zona marcada: quién de ${esc(t.abbr)} gana más yardas ahí por partido (receptores en pases, corredores en carreras).</small></div>`;
@@ -1402,6 +1416,10 @@ function fxWire(root) {
   fx.querySelector("[data-fxp]").addEventListener("click", e => { e.stopPropagation(); go(+fx.dataset.i - 1); });
   fx.querySelector("[data-fxn]").addEventListener("click", e => { e.stopPropagation(); go(+fx.dataset.i + 1); });
   fx.querySelectorAll("[data-fxg]").forEach(e => e.addEventListener("click", ev => { ev.stopPropagation(); go(+e.dataset.fxg); }));
+  fx.addEventListener("click", e => { const c = e.target.closest("[data-nz]"); if (!c) return; e.stopPropagation(); const k = c.dataset.nz, box = c.closest(".fx-box");
+    const was = box.querySelector(`[data-zp="${k}"]`), open = was && !was.hidden;
+    box.querySelectorAll("[data-zp]").forEach(p => p.hidden = true); box.querySelectorAll("[data-nz]").forEach(g => g.classList.remove("sel"));
+    if (was && !open) { was.hidden = false; c.classList.add("sel"); was.scrollIntoView({behavior: "smooth", block: "nearest"}); } });
   let x0 = null; fx.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive: true});
   fx.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(+fx.dataset.i + (dx < 0 ? 1 : -1)); });
 }
