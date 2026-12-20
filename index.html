@@ -177,6 +177,7 @@ svg text{font-family:var(--f-mono)}
 .mkb{margin:8px 0;font-size:12.5px}.mkb-t{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}.mkb-bar{display:flex;height:8px;border-radius:6px;overflow:hidden;gap:2px}.mkb-l{display:flex;justify-content:space-between;gap:6px;margin-top:4px;color:var(--muted)}.mkb-l b{color:var(--ink)}
 .m-up1{margin-top:4px;font-size:12.5px;color:var(--good);font-weight:600}
 .era-r{display:grid;grid-template-columns:1.3fr .8fr 1.2fr .7fr;gap:6px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.era-r b{font-family:var(--f-mono)}.era-r small{color:var(--muted)}
+.fx.fx-solo{min-height:0;padding:12px 12px 14px}
 .fx-tap{cursor:pointer}.fx-tap.sel .fx-cell{stroke:var(--ink);stroke-width:1.1;stroke-dasharray:none}
 .fx-zp{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);animation:fxIn .25s ease}
 .zp-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.zp-h b{font-size:15px}.zp-st{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
@@ -404,7 +405,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261220-1530";
+const APP_VERSION = "20261220-1600";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -1416,12 +1417,23 @@ function fxWire(root) {
   fx.querySelector("[data-fxp]").addEventListener("click", e => { e.stopPropagation(); go(+fx.dataset.i - 1); });
   fx.querySelector("[data-fxn]").addEventListener("click", e => { e.stopPropagation(); go(+fx.dataset.i + 1); });
   fx.querySelectorAll("[data-fxg]").forEach(e => e.addEventListener("click", ev => { ev.stopPropagation(); go(+e.dataset.fxg); }));
+  fxZoneTap(fx);
+  let x0 = null; fx.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive: true});
+  fx.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(+fx.dataset.i + (dx < 0 ? 1 : -1)); });
+}
+function fxZoneTap(fx) {
   fx.addEventListener("click", e => { const c = e.target.closest("[data-nz]"); if (!c) return; e.stopPropagation(); const k = c.dataset.nz, box = c.closest(".fx-box");
     const was = box.querySelector(`[data-zp="${k}"]`), open = was && !was.hidden;
     box.querySelectorAll("[data-zp]").forEach(p => p.hidden = true); box.querySelectorAll("[data-nz]").forEach(g => g.classList.remove("sel"));
     if (was && !open) { was.hidden = false; c.classList.add("sel"); was.scrollIntoView({behavior: "smooth", block: "nearest"}); } });
-  let x0 = null; fx.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive: true});
-  fx.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(+fx.dataset.i + (dx < 0 ? 1 : -1)); });
+}
+// The zones map on its own (NFL field / NBA court), without going through the 6 steps
+function zonesOpen(d) {
+  const sp = curSport, g = (DATA.games || []).find(x => x.id === d.dataset.gid), slot = d.querySelector(".fxslot"); if (!g || !slot) return;
+  const go = () => { const tmp = document.createElement("div"); tmp.innerHTML = fichaHtml(g); const st = tmp.querySelector('.fx-step[data-i="2"]');
+    if (!st || !st.querySelector("[data-nz], .fx-zr")) { slot.innerHTML = `<div class="note">Todavía no hay datos de zonas para este partido.</div>`; return; }
+    st.classList.add("on"); const h = st.querySelector(".fx-h"); if (h) h.remove(); slot.innerHTML = `<div class="fx fx-solo">${st.outerHTML}</div>`; fxZoneTap(slot.querySelector(".fx")); };
+  if (PXC[sp] && !PXS[sp].data) { slot.innerHTML = `<div class="note">Cargando…</div>`; getData(PXC[sp].file).then(x => { PXS[sp].data = x; go(); }); } else go();
 }
 async function fichaOpen(d) {
   const sp = curSport, g = (DATA.games || []).find(x => x.id === d.dataset.gid), slot = d.querySelector(".fxslot"); if (!g || !slot) return;
@@ -1658,6 +1670,7 @@ function viewGames() {
       </div>
       ${mxHtml(g)}
       ${B ? gamePickBox(g, M) : ""}
+      <details class="gmore zng" data-gid="${g.id}"><summary>🗺️ ${S.name === "NFL" ? "Mapa de zonas: dónde avanza cada uno" : "Mapa de tiro: dónde anota cada uno"}</summary><div class="fxslot"></div></details>
       <details class="gmore fxg" data-gid="${g.id}"><summary>🧾 Ficha del partido (6 pasos)</summary><div class="fxslot"></div></details>
       ${M.tot ? `<div class="gpick${M.tot.play ? "" : " pass"}" style="margin-top:8px"><div class="gpick-h">${M.tot.play ? "Total (over/under)" : "Total: sin pick"}</div>
         ${M.tot.play ? `<div class="gpick-main"><span>${esc(M.tot.best.lbl)}</span><b>${fx(M.tot.best.price)}</b></div><div class="probtxt"><span>Probabilidad estimada <b>${pct(M.tot.best.p)}</b></span><span>${window.M.PIN ? `Momio justo <b>${fx(1 / M.tot.best.p)}</b>` : `Conviene si tu casa paga <b>${fx(1 / M.tot.best.p)}</b> o más`}</span></div>` : ""}
@@ -1816,6 +1829,7 @@ function filterBar() {
 }
 function wireFilters(v) {
   if (!S.custom) v.querySelectorAll("details.fxg").forEach(d => d.addEventListener("toggle", () => { if (d.open) fichaOpen(d); }));
+  if (!S.custom) v.querySelectorAll("details.zng").forEach(d => d.addEventListener("toggle", () => { if (d.open) zonesOpen(d); }));
   if (!S.custom) v.querySelectorAll("details.gxg").forEach(d => d.addEventListener("toggle", () => { if (d.open) gxOpen(d); }));
   const sel = v.querySelector("#f-game"); if (sel) sel.addEventListener("change", () => { filt.game = sel.value; show(curTab); });
   const lgS = v.querySelector("#f-lg"); if (lgS) lgS.addEventListener("change", () => { filt.lg = lgS.value; filt.game = ""; show(curTab); });
