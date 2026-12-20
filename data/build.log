@@ -1,16 +1,16 @@
-[4s] NBA ok
-[6s] NBA zonas ok
-[6s] NBA zonas {"new":0,"pending":0,"games":176,"teams":30}
-[16s] NFL ok
+[3s] NBA ok
+[5s] NBA zonas ok
+[5s] NBA zonas {"new":1,"pending":0,"games":177,"teams":30}
+[14s] NFL ok
 fotmob xG: 0 de 38 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[137s] Soccer ok
-[137s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|sp, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[137s] calibración {"_n":7687,"NBA|prop|over":0.037,"NBA|prop|under":0.012,"NBA|game":-0.031,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0.001,"SOC|dc1h":-0.03,"SOC|tot":0.012,"SOC|tt":0.017,"SOC|tc":-0.046,"SOC|psot":-0.075,"SOC|pshot":-0.08,"SOC|btts":-0.02,"SOC|1x2":-0.05,"SOC|cor":0.021,"SOC|hc":0.017,"SOC|pgoal":-0.018}
-[137s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":980},"NFL":{"w":0.69,"raw":0.9,"n":268}}
-[137s] 1 Up corrección -0.011 70
-[137s] latest.json 705 KB NBA 4 games/50 props · NFL 15/235 · soccer 19
-[138s] candidatos guardados 1656
-[138s] grade 2026-12-19 ok
-[138s] bot.json ok
-[138s] done
+[135s] Soccer ok
+[136s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|sp, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[136s] calibración {"_n":7687,"NBA|prop|over":0.037,"NBA|prop|under":0.012,"NBA|game":-0.031,"NFL|prop|over":0.033,"NFL|prop|under":-0.007,"NFL|game":0,"SOC|soc":-0.049,"SOC|dc":0.001,"SOC|dc1h":-0.03,"SOC|tot":0.012,"SOC|tt":0.017,"SOC|tc":-0.046,"SOC|psot":-0.075,"SOC|pshot":-0.08,"SOC|btts":-0.02,"SOC|1x2":-0.05,"SOC|cor":0.021,"SOC|hc":0.017,"SOC|pgoal":-0.018}
+[136s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":980},"NFL":{"w":0.69,"raw":0.9,"n":268}}
+[136s] 1 Up corrección -0.011 70
+[136s] latest.json 649 KB NBA 3 games/38 props · NFL 14/219 · soccer 19
+[136s] candidatos guardados 1580
+[136s] grade 2026-12-19 ok
+[137s] bot.json ok
+[137s] done
