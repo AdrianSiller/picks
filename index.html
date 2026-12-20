@@ -397,7 +397,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261218-1130";
+const APP_VERSION = "20261219-1845";
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
@@ -764,7 +764,7 @@ function muPrep() { if (!DATA.mu || DATA.mu.__prep) return; const ts = Object.ke
   ts.slice().sort((x, y) => DATA.mu[y].a.RBTOT - DATA.mu[x].a.RBTOT).forEach((t, i) => DATA.mu[t].r.RBTOT = i + 1);
   Object.defineProperty(DATA.mu, "__prep", {value: true}); }
 const muOf = (team, key) => { const m = DATA.mu && DATA.mu[team]; return m && m.a[key] != null ? {a: m.a[key], r: m.r[key], n: key === "RBTOT" ? muTotN : 32} : null; };
-const rankTxt = x => `#${x.r} de ${x.n}`;
+const rankTxt = x => `#${(x.n || 32) + 1 - x.r} de ${x.n || 32}`; // defense ranking: #1 = allows the least
 
 /* ---------- pick cards ---------- */
 function rivalTxt(c) {
@@ -1715,19 +1715,20 @@ function gamePickBox(g, M) {
 function matchupHtml(g) {
   if (S.name !== "NFL" || !DATA.mu) return "";
   const keys = [["RBRUSHYDS", "RB tierra"], ["RBRECYDS", "RB recep."], ["WRRECYDS", "WR yds"], ["TERECYDS", "TE yds"], ["QBPASSYDS", "Pase"]];
-  const cell = x => { if (!x) return "<td>—</td>"; const cls = x.r <= 8 ? "mu-g" : x.r >= 25 ? "mu-b" : ""; return `<td class="${cls}"><b>#${x.r}</b><small>${Math.round(x.a)}</small></td>`; };
+  // Shown as a normal defense ranking: #1 = the defense that allows the least of 32, #32 = the one that allows the most
+  const cell = x => { if (!x) return "<td>—</td>"; const dr = 33 - x.r, cls = dr >= 25 ? "mu-g" : dr <= 8 ? "mu-b" : ""; return `<td class="${cls}"><b>#${dr}</b><small>${Math.round(x.a)}</small></td>`; };
   const funnel = t => { const run = muOf(t, "RBRUSHYDS"), pass = muOf(t, "QBPASSYDS"); if (!run || !pass) return "";
     if (run.r <= 10 && pass.r >= 20) return `${t}: embudo a la carrera (le corren fácil, defiende bien el pase)`;
     if (pass.r <= 10 && run.r >= 20) return `${t}: embudo al pase (frena la carrera, le pasan fácil)`; return ""; };
   const angle = (def, off) => { const best = keys.slice(0, 4).map(([k, l]) => [k, muOf(def, k)]).filter(x => x[1]).sort((a, b) => a[1].r - b[1].r)[0];
-    return best && best[1].r <= 6 ? `${def} es ${rankTxt(best[1])} en ${MULBL[best[0]]} (${best[1].a} por juego): favorece a los ${best[0].slice(0, 2)} de ${off}.` : ""; };
+    return best && best[1].r <= 6 ? `${def} es de las peores defensas en ${MULBL[best[0]]}: ${rankTxt(best[1])} (permite ${best[1].a} por juego). Favorece a los ${best[0].slice(0, 2)} de ${off}.` : ""; };
   const notes = [funnel(g.away.abbr), funnel(g.home.abbr), angle(g.away.abbr, g.home.abbr), angle(g.home.abbr, g.away.abbr)].filter(Boolean);
   return `<h3 class="sub">Matchup: qué permite cada defensa</h3>
     <div class="tablewrap"><table class="form mu"><thead><tr><th>Defensa</th>${keys.map(k => `<th>${k[1]}</th>`).join("")}</tr></thead><tbody>
       ${[g.away, g.home].map(t => `<tr><th>${t.abbr}<small>vs ${t === g.away ? g.home.abbr : g.away.abbr}</small></th>${keys.map(([k]) => cell(muOf(t.abbr, k))).join("")}</tr>`).join("")}
     </tbody></table></div>
     ${notes.length ? `<ul class="mu-notes">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-    <div class="note">#1 = la defensa que más permite de 32 (abajo, yardas por juego). Verde: top 8 que más permite, favorece a la ofensiva rival. Rojo: de las que menos permiten.</div>`;
+    <div class="note">Ranking de defensas como cualquier tabla: <b>#1 = la mejor</b> (la que menos permite) y <b>#32 = la peor</b>. Abajo, las yardas que permite por partido. <span class="mu-g">Verde</span>: de las 8 peores, buena señal para el ataque rival. <span class="mu-b">Rojo</span>: de las 8 mejores, difícil para el ataque rival.</div>`;
 }
 function viewParlays() {
   // Pool: every pick of the next games (game picks, props, reading props), one leg per game, with its price and probability
