@@ -1,16 +1,26 @@
-[4s] NBA ok
-[5s] NBA zonas ok
-[5s] NBA zonas {"new":0,"pending":0,"games":185,"teams":30}
-[10s] NFL ok
-fotmob xG: 0 de 4 equipos
+[9s] NBA ok
+[11s] NBA zonas ok
+[11s] NBA zonas {"new":5,"pending":0,"games":190,"teams":30}
+[16s] NFL ok
+[17s] NFL zonas ok
+[17s] NFL zonas 25297 jugadas
+fotmob xG: 0 de 17 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[129s] Soccer ok
-[129s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|sp, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[129s] calibración {"_n":8084,"NBA|prop|over":0.04,"NBA|prop|under":0.011,"NBA|game":-0.033,"NFL|prop|over":0.03,"NFL|prop|under":-0.016,"NFL|game":0.01,"SOC|soc":-0.047,"SOC|dc":0.005,"SOC|dc1h":-0.031,"SOC|tt":0.02,"SOC|tc":-0.038,"SOC|psot":-0.072,"SOC|pshot":-0.08,"SOC|btts":-0.015,"SOC|1x2":-0.039,"SOC|hc":0.019,"SOC|tot":0.017,"SOC|pgoal":-0.005,"SOC|cor":0.019}
-[129s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":1007},"NFL":{"w":0.7,"raw":0.9,"n":295}}
-[129s] 1 Up corrección 0.008 79
-[129s] latest.json 292 KB NBA 5 games/61 props · NFL 2/32 · soccer 2
-[129s] candidatos guardados 183
-[129s] grade 2026-12-20 ok
-[129s] bot.json ok
-[129s] done
+[133s] Soccer ok
+[134s] SGO NFL ok
+[134s] SGO NFL priced 16
+[134s] SGO UCL ok
+[134s] SGO UCL matched 0
+[135s] OddsAPI ok
+[135s] OddsAPI {"calls":4,"left":"257","pre":false}
+[135s] gates SOC|dc, SOC|up1, SOC|1x2, NBA|game|sp, SOC|pshot, SOC|tt|O, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[135s] calibración {"_n":7920,"NBA|prop|over":0.035,"NBA|prop|under":0.005,"NBA|game":-0.033,"NFL|prop|over":0.03,"NFL|prop|under":-0.016,"NFL|game":0.01,"SOC|soc":-0.049,"SOC|dc":0.004,"SOC|dc1h":-0.035,"SOC|tt":0.019,"SOC|tc":-0.041,"SOC|psot":-0.076,"SOC|pshot":-0.08,"SOC|btts":-0.023,"SOC|1x2":-0.034,"SOC|hc":0.015,"SOC|tot":0.014,"SOC|pgoal":-0.006,"SOC|cor":0.022}
+[135s] peso de la casa aprendido {"NBA":{"w":0.8,"raw":0.9,"n":926},"NFL":{"w":0.66,"raw":0.9,"n":196}}
+[135s] 1 Up corrección 0.008 79
+[135s] latest.json 472 KB NBA 10 games/96 props · NFL 1/16 · soccer 9
+[136s] grade all 2026-12-20 ok
+[136s] candidatos guardados 856
+[136s] grade 2026-12-21 ok
+[136s] grade 2026-12-20 ok
+[136s] bot.json ok
+[136s] done
