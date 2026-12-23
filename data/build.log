@@ -1,20 +1,16 @@
-[3s] NBA ok
+[4s] NBA ok
 [5s] NBA zonas ok
 [5s] NBA zonas {"new":0,"pending":0,"games":200,"teams":30}
 [5s] NFL ok
 fotmob xG: 0 de 20 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
 [121s] Soccer ok
-[121s] SGO NFL ok
-[121s] SGO NFL priced 0
-[121s] SGO UCL ok
-[121s] SGO UCL matched 0
 [121s] gates SOC|dc, SOC|1x2, SOC|up1, NBA|game|sp, SOC|pshot, SOC|tt|O, NBA|AST|over, NBA|REB|over, SOC|dc1h, NFL|prop cambios: 
 [121s] calibración {"_n":7836,"NBA|prop|over":0.04,"NBA|prop|under":0,"NBA|game":-0.032,"NFL|prop|over":0.024,"NFL|prop|under":0.003,"NFL|game":-0.008,"SOC|soc":-0.047,"SOC|dc":0.006,"SOC|dc1h":-0.042,"SOC|tot":0.024,"SOC|tt":0.018,"SOC|tc":-0.033,"SOC|btts":0.003,"SOC|psot":-0.073,"SOC|pshot":-0.08,"SOC|1x2":-0.032,"SOC|hc":-0.009,"SOC|cor":0.011,"SOC|pgoal":-0.019}
 [121s] peso de la casa aprendido {"NBA":{"w":0.81,"raw":0.9,"n":1111},"NFL":{"w":0.72,"raw":0.9,"n":365}}
 [121s] 1 Up corrección 0.005 81
 [121s] latest.json 293 KB NBA 3 games/38 props · NFL 0/0 · soccer 10
 [121s] candidatos guardados 925
-[121s] grade 2026-12-22 ok
-[121s] bot.json ok
-[121s] done
+[122s] grade 2026-12-22 ok
+[122s] bot.json ok
+[122s] done
