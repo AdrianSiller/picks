@@ -1,18 +1,20 @@
 [12s] NBA ok
-[14s] NBA zonas ok
-[14s] NBA zonas {"new":0,"pending":0,"games":203,"teams":30}
-[26s] NFL ok
+[13s] NBA zonas ok
+[13s] NBA zonas {"new":0,"pending":0,"games":206,"teams":30}
+[24s] NFL ok
 fotmob xG: 0 de 20 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[145s] Soccer ok
-[146s] OddsAPI ok
-[146s] OddsAPI {"calls":1,"left":"240","pre":true}
-[146s] gates SOC|dc, SOC|1x2, SOC|up1, NBA|game|sp, SOC|pshot, SOC|tt|O, NBA|AST|over, NBA|REB|over, SOC|dc1h, NFL|prop cambios: 
-[146s] calibración {"_n":7350,"NBA|prop|over":0.048,"NBA|prop|under":0,"NBA|game":-0.03,"NFL|prop|over":0.012,"NFL|prop|under":-0.003,"NFL|game":-0.018,"SOC|soc":-0.044,"SOC|dc":0.005,"SOC|dc1h":-0.04,"SOC|tot":0.026,"SOC|tt":0.021,"SOC|tc":-0.016,"SOC|btts":0,"SOC|psot":-0.07,"SOC|pshot":-0.08,"SOC|1x2":-0.03,"SOC|hc":-0.012,"SOC|cor":0.005,"SOC|pgoal":-0.013}
-[146s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1118},"NFL":{"w":0.72,"raw":0.9,"n":365}}
-[146s] 1 Up corrección 0.005 81
-[146s] latest.json 964 KB NBA 15 games/180 props · NFL 16/240 · soccer 10
-[146s] candidatos guardados 1234
-[146s] grade 2026-12-23 ok
-[146s] bot.json ok
-[146s] done
+[140s] Soccer ok
+[143s] SGO NFL ok
+[143s] SGO NFL priced 232
+[143s] SGO UCL ok
+[143s] SGO UCL matched 0
+[143s] gates SOC|dc, SOC|1x2, SOC|up1, NBA|game|sp, SOC|pshot, SOC|tt|O, NBA|AST|over, NBA|REB|over, SOC|dc1h, NFL|prop cambios: 
+[143s] calibración {"_n":7350,"NBA|prop|over":0.048,"NBA|prop|under":0,"NBA|game":-0.03,"NFL|prop|over":0.012,"NFL|prop|under":-0.003,"NFL|game":-0.018,"SOC|soc":-0.044,"SOC|dc":0.005,"SOC|dc1h":-0.04,"SOC|tot":0.026,"SOC|tt":0.021,"SOC|tc":-0.016,"SOC|btts":0,"SOC|psot":-0.07,"SOC|pshot":-0.08,"SOC|1x2":-0.03,"SOC|hc":-0.012,"SOC|cor":0.005,"SOC|pgoal":-0.013}
+[143s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1118},"NFL":{"w":0.72,"raw":0.9,"n":365}}
+[143s] 1 Up corrección 0.005 81
+[143s] latest.json 885 KB NBA 12 games/142 props · NFL 16/240 · soccer 10
+[144s] candidatos guardados 1271
+[144s] grade 2026-12-23 ok
+[144s] bot.json ok
+[144s] done
