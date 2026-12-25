@@ -44,10 +44,13 @@ const teamResults = (s, ab) => ((s && s.events) || []).filter(e => e.competition
 });
 
 export async function buildNBA(now = new Date()) {
-  const day = ymd(dloc(now.toISOString()));
-  const sb = await J(`${SITE}/scoreboard?dates=${day}`);
+  let day = ymd(dloc(now.toISOString()));
+  let sb = await J(`${SITE}/scoreboard?dates=${day}`);
   if (!sb) throw new Error("ESPN NBA scoreboard unavailable");
-  const events = ((sb && sb.events) || []).filter(e => e.status.type.state !== "post");
+  let events = ((sb && sb.events) || []).filter(e => e.status.type.state !== "post");
+  // Dec 25 fix: when today's games are over (or there are none, like Dec 24), load tomorrow's so the app is never empty overnight
+  if (!events.length) { day = ymd(dloc(new Date(now.getTime() + 864e5).toISOString())); const sb2 = await J(`${SITE}/scoreboard?dates=${day}`);
+    if (sb2) { sb = sb2; events = (sb.events || []).filter(e => e.status.type.state !== "post"); } }
   if (!events.length) return {asOf: now.toISOString(), games: [], cands: [], logs: {}, teams: {}, def: {}, outs: {}, rmin: {}};
   const games = [], props = [], teamIds = {}, inj = {};
   await pool(events, 5, async e => {

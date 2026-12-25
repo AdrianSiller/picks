@@ -400,12 +400,14 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
   </div>
 </header>
 <main><div class="wrap" id="view"><div class="loading">Cargando picks…</div></div></main>
-<footer class="ver">Versión de la app: 3 dic 8:05 a.m. · diseño v2</footer>
+<footer class="ver" id="ver"></footer>
 <script src="model.js?v=20261203-0805"></script>
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261220-1600";
+const APP_VERSION = "20261225-1100";
+{ const m = APP_VERSION.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/), el = document.getElementById("ver");
+  if (m && el) el.textContent = `Versión de la app: ${+m[3]} ${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+m[2] - 1]} ${+m[4]}:${m[5]}`; }
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
   const m = t.match(/APP_VERSION = "([^"]+)"/);
   if (m && m[1] !== APP_VERSION && !location.search.includes("v=" + m[1])) location.replace("./?v=" + m[1]);
