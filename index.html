@@ -177,6 +177,7 @@ svg text{font-family:var(--f-mono)}
 .mkb{margin:8px 0;font-size:12.5px}.mkb-t{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}.mkb-bar{display:flex;height:8px;border-radius:6px;overflow:hidden;gap:2px}.mkb-l{display:flex;justify-content:space-between;gap:6px;margin-top:4px;color:var(--muted)}.mkb-l b{color:var(--ink)}
 .m-up1{margin-top:4px;font-size:12.5px;color:var(--good);font-weight:600}
 .era-r{display:grid;grid-template-columns:1.3fr .8fr 1.2fr .7fr;gap:6px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.era-r b{font-family:var(--f-mono)}.era-r small{color:var(--muted)}
+.fx-ul{margin:8px 0 0 18px;padding:0;font-size:13px;line-height:1.45}.fx-ul li{margin:3px 0}
 .fx.fx-solo{min-height:0;padding:12px 12px 14px}
 .fx-tap{cursor:pointer}.fx-tap.sel .fx-cell{stroke:var(--ink);stroke-width:1.1;stroke-dasharray:none}
 .fx-zp{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);animation:fxIn .25s ease}
@@ -229,6 +230,7 @@ svg text{font-family:var(--f-mono)}
 .mu td{text-align:center;font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}
 .mu td small{display:block;color:var(--muted);font-size:10.5px}
 .mu td.mu-g b{color:var(--good)}.mu td.mu-b b{color:var(--bad, #c0392b)}
+span.mu-g{color:var(--good);font-weight:600}span.mu-b{color:var(--bad, #c0392b);font-weight:600}
 .mu-notes{margin:8px 0 0;padding-left:18px;font-size:12.5px}.mu-notes li{margin:3px 0}
 .others{margin-top:10px}.others h4{margin:0 0 2px;font:600 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 h3.sub{font:600 12px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
@@ -405,7 +407,7 @@ h3.sub{font-family:var(--f-mono);letter-spacing:.1em;color:var(--ink)}
 
 <script>
 // Self-update: the phone may keep an old copy of this page; if the published one is newer, reload it
-const APP_VERSION = "20261225-1100";
+const APP_VERSION = "20261226-0945";
 { const m = APP_VERSION.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/), el = document.getElementById("ver");
   if (m && el) el.textContent = `Versión de la app: ${+m[3]} ${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+m[2] - 1]} ${+m[4]}:${m[5]}`; }
 fetch("./?check=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1368,7 +1370,7 @@ function fichaHtml(g) {
   const df = (ab, n) => sxAvg(last(ab, n).map(r => r[3] - r[4])), dA = df(A.abbr, K.w), dH = df(H.abbr, K.w);
   const s3 = Math.abs(dA - dH) < 2 ? null : sideOf(dA > dH ? A : H); votes.push(s3);
   const fm = (t, d) => `<div class="fx-big ${col(t)}"><b>${d > 0 ? "+" : ""}${d.toFixed(1)}</b><small>${tag(t)} diferencia por partido, últimos ${Math.min(K.w, cur(t.abbr).length)}<br>temporada: ${(x => (x > 0 ? "+" : "") + x.toFixed(1))(df(t.abbr, 99))}</small></div>`;
-  out += fxStep(3, "Cómo llegan", `<div class="fx-two">${fm(A, dA)}${fm(H, dH)}</div>`, s3);
+  out += fxStep(3, "Cómo llegan", `<div class="fx-two">${fm(A, dA)}${fm(H, dH)}</div>` + (sp === "nba" ? nbaBoards(A, H) : ""), s3);
   // 4) Injuries, weighted by minutes; and regulars who have not played lately but are not listed (possible return)
   const P = ((PXS[sp] || {}).data || {}).players || {}, byName = {}; for (const [id, p] of Object.entries(P)) byName[p.t + "|" + p.n] = p;
   const mins = p => p ? sxAvg(p.r.slice(0, 10).map(r => sp === "nba" ? r[3] : r[4] + r[8] + r[12])) : 0, pts = p => p && sp === "nba" ? sxAvg(p.r.slice(0, 10).map(r => r[4])) : null;
@@ -1423,6 +1425,28 @@ function fxWire(root) {
   let x0 = null; fx.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive: true});
   fx.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(+fx.dataset.i + (dx < 0 ? 1 : -1)); });
 }
+// NBA: rebounds and threes, each team's own and what it allows, with league ranks (1 = best) and the matchup reading
+function nbaBoards(A, H) {
+  const B = ((S.zones || (S.data || {}).zones || {}).box) || {}; if (!B[A.abbr] || !B[H.abbr]) return "";
+  const ks = Object.keys(B), N = ks.length, rk = (f, hi) => ab => ks.map(k => [k, f(B[k])]).sort((x, y) => hi ? y[1] - x[1] : x[1] - y[1]).findIndex(x => x[0] === ab) + 1;
+  const F = {oreb: [b => b.o[0], 1], dreb: [b => b.o[1], 1], orA: [b => b.d[0], 0], tpm: [b => b.o[2], 1], tpp: [b => b.o[2] / (b.o[3] || 1), 1], tpA: [b => b.d[2], 0], tppA: [b => b.d[2] / (b.d[3] || 1), 0]};
+  const R = Object.fromEntries(Object.entries(F).map(([k, [f, hi]]) => [k, rk(f, hi)]));
+  const cls = r => r <= 8 ? "mu-b" : r > N - 8 ? "mu-g" : "", c = (r, txt) => `<td class="${cls(r)}"><b>#${r}</b><small>${txt}</small></td>`;
+  // colors: rojo = top 8 (strong), verde = bottom 8 (weak) — same reading as the NFL table: green is good news for the rival
+  const ST = [["Rebote ofensivo", "oreb", b => b.o[0].toFixed(1)], ["Rebote defensivo", "dreb", b => b.o[1].toFixed(1)], ["Rebotes ofensivos que permite", "orA", b => b.d[0].toFixed(1)],
+    ["Triples metidos", "tpm", b => `${b.o[2].toFixed(1)} · ${Math.round(b.o[2] / (b.o[3] || 1) * 100)}%`], ["Triples que permite", "tpA", b => `${b.d[2].toFixed(1)} · ${Math.round(b.d[2] / (b.d[3] || 1) * 100)}%`]];
+  const rows = ST.map(([l, k, f]) => `<tr><td style="text-align:left;font-family:var(--f-body);white-space:normal">${l}</td>${c(R[k](A.abbr), f(B[A.abbr]))}${c(R[k](H.abbr), f(B[H.abbr]))}</tr>`).join("");
+  const notes = []; for (const [t, o] of [[A, H], [H, A]]) {
+    if (R.oreb(t.abbr) <= 8 && R.orA(o.abbr) > N - 8) notes.push(`${t.abbr} va mucho al rebote ofensivo (#${R.oreb(t.abbr)}) y ${o.abbr} permite muchos (#${R.orA(o.abbr)}): segundas oportunidades para ${t.abbr}.`);
+    else if (R.oreb(t.abbr) <= 8 && R.orA(o.abbr) <= 8) notes.push(`${t.abbr} va mucho al rebote ofensivo, pero ${o.abbr} cierra bien su tablero: choque.`);
+    if (R.tpm(t.abbr) <= 8 && R.tpA(o.abbr) > N - 8) notes.push(`${t.abbr} es muy triplero (#${R.tpm(t.abbr)} en triples metidos) y ${o.abbr} defiende mal el triple (#${R.tpA(o.abbr)}).`);
+    else if (R.tpm(t.abbr) <= 8 && R.tpA(o.abbr) <= 8) notes.push(`${t.abbr} es muy triplero, pero ${o.abbr} es de los que menos triples permite (#${R.tpA(o.abbr)}): choque.`);
+    else if (R.tpm(t.abbr) > N - 8 && R.tpA(o.abbr) <= 8) notes.push(`${t.abbr} mete pocos triples y ${o.abbr} defiende bien el triple: le costará desde fuera.`); }
+  return `<div class="fx-box" style="border-left-color:var(--line)"><div class="fx-bh"><small>Rebotes y triples · últimos ${Math.min(B[A.abbr].n, B[H.abbr].n)}</small></div>
+    <table class="mu" style="width:100%;margin-top:6px"><thead><tr><th></th><th>${esc(A.abbr)}</th><th>${esc(H.abbr)}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${notes.length ? `<ul class="fx-ul">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+    <small class="fx-sub">Ranking entre los ${N} equipos: <b>#1 = el mejor</b> (el que más rebotes o triples consigue, o el que menos permite). <span class="mu-b">Rojo</span>: de los 8 mejores. <span class="mu-g">Verde</span>: de los 8 peores (buena señal para el rival). Por partido.</small></div>`;
+}
 function fxZoneTap(fx) {
   fx.addEventListener("click", e => { const c = e.target.closest("[data-nz]"); if (!c) return; e.stopPropagation(); const k = c.dataset.nz, box = c.closest(".fx-box");
     const was = box.querySelector(`[data-zp="${k}"]`), open = was && !was.hidden;
@@ -1434,7 +1458,7 @@ function zonesOpen(d) {
   const sp = curSport, g = (DATA.games || []).find(x => x.id === d.dataset.gid), slot = d.querySelector(".fxslot"); if (!g || !slot) return;
   const go = () => { const tmp = document.createElement("div"); tmp.innerHTML = fichaHtml(g); const st = tmp.querySelector('.fx-step[data-i="2"]');
     if (!st || !st.querySelector("[data-nz], .fx-zr")) { slot.innerHTML = `<div class="note">Todavía no hay datos de zonas para este partido.</div>`; return; }
-    st.classList.add("on"); const h = st.querySelector(".fx-h"); if (h) h.remove(); slot.innerHTML = `<div class="fx fx-solo">${st.outerHTML}</div>`; fxZoneTap(slot.querySelector(".fx")); };
+    st.classList.add("on"); const h = st.querySelector(".fx-h"); if (h) h.remove(); slot.innerHTML = `<div class="fx fx-solo">${st.outerHTML}${sp === "nba" ? nbaBoards(g.away, g.home) : ""}</div>`; fxZoneTap(slot.querySelector(".fx")); };
   if (PXC[sp] && !PXS[sp].data) { slot.innerHTML = `<div class="note">Cargando…</div>`; getData(PXC[sp].file).then(x => { PXS[sp].data = x; go(); }); } else go();
 }
 async function fichaOpen(d) {

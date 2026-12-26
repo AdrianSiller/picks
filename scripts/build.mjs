@@ -40,7 +40,7 @@ const nba = keep(await step("NBA", () => buildNBA(now)), prev.nba);
 if (nba.px) { write("nba_players.json", {asOf: now.toISOString(), games: nba.games.map(g => ({id: g.id, date: g.date, h: g.home.abbr, a: g.away.abbr})), players: nba.px}); delete nba.px; }
 const nfl = keep(await step("NFL", () => buildNFL(now)), prev.nfl);
 // NFL zones (ficha del partido): nflverse play-by-play, once a day
-{ const old = prev.nfl && prev.nfl.pz, fresh = old && old.v === 2 && old.at && dloc(old.at, "America/Mexico_City") === dloc(now.toISOString(), "America/Mexico_City");
+{ const old = prev.nfl && prev.nfl.pz, fresh = old && old.v === 3 && old.at && dloc(old.at, "America/Mexico_City") === dloc(now.toISOString(), "America/Mexico_City");
   if (fresh) nfl.pz = old; else { const season = now.getUTCMonth() >= 2 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
     const z = await step("NFL zonas", () => nflZones(season), null); if (z) { nfl.pz = {...z, at: now.toISOString()}; log("NFL zonas", z.n, "jugadas"); } else if (old) nfl.pz = old; } }
 if (nfl.px) { write("nfl_players.json", {asOf: now.toISOString(), games: nfl.games.map(g => ({id: g.id, date: g.date, h: g.home.abbr, a: g.away.abbr})), players: nfl.px}); delete nfl.px; }

@@ -32,7 +32,7 @@ export async function nflZones(season) {
   const add = (m, t, z, y) => { const a = m[t] = m[t] || {}; const b = a[z] = a[z] || [0, 0]; b[0]++; b[1] += y; };
   for (const p of plays) {
     if (keep[p.o] && keep[p.o].has(p.g)) { add(off, p.o, p.z, p.y); lgN[p.z] = (lgN[p.z] || 0) + 1; lgY[p.z] = (lgY[p.z] || 0) + p.y;
-      if (p.pid) { const q = pl[p.pid] = pl[p.pid] || {n: p.pn, t: p.o, z: {}}; q.t = p.o; const b = q.z[p.z] = q.z[p.z] || [0, 0, 0]; b[0]++; b[1] += p.y; if (p.c) b[2]++; } }
+      if (p.pid) { const q = pl[p.pid] = pl[p.pid] || {n: p.pn, t: p.o, z: {}}; q.t = p.o; if (!q.last || p.g > q.last) q.last = p.g; const b = q.z[p.z] = q.z[p.z] || [0, 0, 0]; b[0]++; b[1] += p.y; if (p.c) b[2]++; } }
     if (keep[p.d] && keep[p.d].has(p.g)) add(def, p.d, p.z, p.y); }
   const lg = {}; let totN = 0; for (const z of NZ) totN += lgN[z] || 0;
   for (const z of NZ) lg[z] = {ypp: +((lgY[z] || 0) / (lgN[z] || 1)).toFixed(2), share: +((lgN[z] || 0) / (totN || 1)).toFixed(3)};
@@ -42,9 +42,11 @@ export async function nflZones(season) {
       d: Object.fromEntries(NZ.map(z => { const b = D[z] || [0, 0]; return [z, [+(b[0] / g).toFixed(1), +(b[1] / g).toFixed(1), +(b[1] / (b[0] || 1)).toFixed(2)]]; }))}; }
   // Players: per zone, targets (or carries) and yards per team game; top 12 per team by total yards
   const p = {};
-  for (const q of Object.values(pl)) { const g = (keep[q.t] || {size: 8}).size, tot = Object.values(q.z).reduce((s, b) => s + b[1], 0); if (tot < 20) continue;
+  // Dec 26: players who did not touch the ball in their team's last 2 games are out (injured reserve, season over, benched)
+  const recent = {}; for (const [t, s] of Object.entries(keep)) recent[t] = new Set([...s].sort().slice(-2));
+  for (const q of Object.values(pl)) { if (!recent[q.t] || !recent[q.t].has(q.last)) continue; const g = (keep[q.t] || {size: 8}).size, tot = Object.values(q.z).reduce((s, b) => s + b[1], 0); if (tot < 20) continue;
     // per zone: [targets (or carries) per game, yards per game, catches per game]
     (p[q.t] = p[q.t] || []).push([q.n, Object.fromEntries(Object.entries(q.z).map(([z, b]) => [z, [+(b[0] / g).toFixed(1), +(b[1] / g).toFixed(1), +(b[2] / g).toFixed(1)]])), tot]); }
   for (const k of Object.keys(p)) p[k] = p[k].sort((a, b) => b[2] - a[2]).slice(0, 16).map(x => x.slice(0, 2));
-  return {v: 2, lg, t, p, n: plays.length};
+  return {v: 3, lg, t, p, n: plays.length};
 }
