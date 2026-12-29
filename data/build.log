@@ -1,26 +1,18 @@
 [4s] NBA ok
 [5s] NBA zonas ok
-[5s] NBA zonas {"new":4,"pending":0,"games":247,"teams":30}
+[5s] NBA zonas {"new":0,"pending":0,"games":247,"teams":30}
 [5s] NFL ok
-[6s] NFL zonas ok
-[6s] NFL zonas 27251 jugadas
 fotmob xG: 0 de 76 equipos
-fotmob partido a partido: 18 equipos con xG de sus últimos partidos
-[123s] Soccer ok
-[123s] SGO NFL ok
-[123s] SGO NFL priced 0
-[123s] SGO UCL ok
-[123s] SGO UCL matched 0
-[124s] OddsAPI ok
-[124s] OddsAPI {"calls":2,"left":"187","pre":false}
-[124s] gates SOC|1x2, SOC|up1, SOC|dc, NBA|game|sp, SOC|pshot, SOC|tt|O, NFL|prop, NBA|AST|over, SOC|dc1h, NBA|REB|over cambios: 
-[124s] calibración {"_n":6415,"NBA|prop|over":0.034,"NBA|prop|under":0.009,"NBA|game":-0.016,"NFL|prop|over":0.008,"NFL|prop|under":-0.011,"NFL|game":0.017,"SOC|soc":-0.045,"SOC|1x2":-0.035,"SOC|dc":0.01,"SOC|dc1h":-0.039,"SOC|tot":0.034,"SOC|tt":0.025,"SOC|tc":-0.015,"SOC|psot":-0.08,"SOC|pshot":-0.08,"SOC|btts":0.015,"SOC|hc":-0.01,"SOC|cor":-0.016,"SOC|pgoal":-0.014}
-[124s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1120},"NFL":{"w":0.71,"raw":0.9,"n":338}}
-[124s] 1 Up corrección -0.01 66
-[124s] latest.json 592 KB NBA 9 games/93 props · NFL 0/0 · soccer 48
-[124s] grade all 2026-12-28 ok
-[124s] candidatos guardados 1817
-[124s] grade 2026-12-29 ok
-[125s] grade 2026-12-28 ok
-[125s] bot.json ok
-[125s] done
+fotmob partido a partido: 17 equipos con xG de sus últimos partidos
+[125s] Soccer ok
+[125s] OddsAPI ok
+[125s] OddsAPI {"calls":1,"left":"186","pre":true}
+[125s] gates SOC|1x2, SOC|up1, SOC|dc, NBA|game|sp, SOC|pshot, NBA|AST|over, SOC|tt|O, NFL|prop, SOC|dc1h, NBA|REB|over cambios: 
+[125s] calibración {"_n":6455,"NBA|prop|over":0.03,"NBA|prop|under":0.005,"NBA|game":-0.015,"NFL|prop|over":0,"NFL|prop|under":-0.014,"NFL|game":0.017,"SOC|soc":-0.045,"SOC|1x2":-0.035,"SOC|dc":0.01,"SOC|dc1h":-0.039,"SOC|tot":0.034,"SOC|tt":0.025,"SOC|tc":-0.015,"SOC|psot":-0.08,"SOC|pshot":-0.08,"SOC|btts":0.015,"SOC|hc":-0.01,"SOC|cor":-0.016,"SOC|pgoal":-0.014}
+[125s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1168},"NFL":{"w":0.71,"raw":0.9,"n":348}}
+[125s] 1 Up corrección -0.005 64
+[125s] latest.json 714 KB NBA 9 games/95 props · NFL 0/0 · soccer 48
+[126s] candidatos guardados 2903
+[126s] grade 2026-12-29 ok
+[126s] bot.json ok
+[126s] done
