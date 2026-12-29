@@ -1,18 +1,20 @@
 [4s] NBA ok
-[6s] NBA zonas ok
-[6s] NBA zonas {"new":0,"pending":0,"games":243,"teams":30}
-[10s] NFL ok
+[5s] NBA zonas ok
+[5s] NBA zonas {"new":0,"pending":0,"games":243,"teams":30}
+[9s] NFL ok
 fotmob xG: 0 de 48 equipos
 fotmob partido a partido: 18 equipos con xG de sus últimos partidos
 [130s] Soccer ok
-[130s] OddsAPI ok
-[130s] OddsAPI {"calls":2,"left":"190","pre":true}
-[130s] gates SOC|1x2, SOC|up1, SOC|dc, NBA|game|sp, SOC|pshot, SOC|tt|O, NFL|prop, NBA|AST|over, SOC|dc1h, NBA|REB|over cambios: SOC|tt|U ON
-[130s] calibración {"_n":6876,"NBA|prop|over":0.036,"NBA|prop|under":0.01,"NBA|game":-0.016,"NFL|prop|over":0.008,"NFL|prop|under":-0.011,"NFL|game":0.017,"SOC|soc":-0.043,"SOC|1x2":-0.027,"SOC|dc":0.009,"SOC|dc1h":-0.042,"SOC|tot":0.044,"SOC|tt":0.021,"SOC|tc":-0.011,"SOC|psot":-0.072,"SOC|pshot":-0.08,"SOC|btts":0.012,"SOC|hc":-0.011,"SOC|cor":0.007,"SOC|pgoal":-0.012}
-[130s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1254},"NFL":{"w":0.71,"raw":0.9,"n":343}}
-[130s] 1 Up corrección -0.01 66
-[130s] latest.json 428 KB NBA 4 games/48 props · NFL 1/15 · soccer 32
-[131s] candidatos guardados 1393
-[131s] grade 2026-12-28 ok
-[132s] bot.json ok
-[132s] done
+[132s] SGO NFL ok
+[132s] SGO NFL priced 16
+[132s] SGO UCL ok
+[132s] SGO UCL matched 0
+[133s] gates SOC|1x2, SOC|up1, SOC|dc, NBA|game|sp, SOC|pshot, SOC|tt|O, NFL|prop, NBA|AST|over, SOC|dc1h, NBA|REB|over cambios: 
+[133s] calibración {"_n":6876,"NBA|prop|over":0.036,"NBA|prop|under":0.01,"NBA|game":-0.016,"NFL|prop|over":0.008,"NFL|prop|under":-0.011,"NFL|game":0.017,"SOC|soc":-0.043,"SOC|1x2":-0.027,"SOC|dc":0.009,"SOC|dc1h":-0.042,"SOC|tot":0.044,"SOC|tt":0.021,"SOC|tc":-0.011,"SOC|psot":-0.072,"SOC|pshot":-0.08,"SOC|btts":0.012,"SOC|hc":-0.011,"SOC|cor":0.007,"SOC|pgoal":-0.012}
+[133s] peso de la casa aprendido {"NBA":{"w":0.82,"raw":0.9,"n":1254},"NFL":{"w":0.71,"raw":0.9,"n":343}}
+[133s] 1 Up corrección -0.01 66
+[133s] latest.json 435 KB NBA 4 games/49 props · NFL 1/16 · soccer 32
+[133s] candidatos guardados 1386
+[133s] grade 2026-12-28 ok
+[134s] bot.json ok
+[134s] done
