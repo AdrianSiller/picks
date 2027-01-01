@@ -1,22 +1,16 @@
-[5s] NBA ok
-[6s] NBA zonas ok
-[6s] NBA zonas {"new":0,"pending":0,"games":270,"teams":30}
-[17s] NFL ok
+[3s] NBA ok
+[4s] NBA zonas ok
+[4s] NBA zonas {"new":0,"pending":0,"games":270,"teams":30}
+[12s] NFL ok
 fotmob xG: 0 de 78 equipos
 fotmob partido a partido: 17 equipos con xG de sus últimos partidos
-[140s] Soccer ok
-[144s] SGO NFL ok
-[144s] SGO NFL priced 220
-[144s] SGO UCL ok
-[144s] SGO UCL matched 0
-[144s] OddsAPI ok
-[144s] OddsAPI {"calls":2,"left":"488","pre":true}
-[144s] gates SOC|up1, SOC|1x2, NBA|game|sp, SOC|tt|O, SOC|pshot, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
-[144s] calibración {"_n":6036,"NBA|prop|over":0.033,"NBA|prop|under":0.012,"NBA|game":0.015,"NFL|prop|over":-0.005,"NFL|prop|under":-0.013,"NFL|game":0.009,"SOC|soc":-0.042,"SOC|1x2":-0.008,"SOC|dc":0.018,"SOC|dc1h":-0.039,"SOC|tot":0.014,"SOC|tt":0.024,"SOC|psot":-0.063,"SOC|pshot":-0.08,"SOC|btts":0.006,"SOC|tc":-0.028,"SOC|hc":-0.016,"SOC|cor":-0.012,"SOC|pgoal":-0.025}
-[144s] peso de la casa aprendido {"NBA":{"w":0.74,"raw":0.8,"n":1209},"NFL":{"w":0.72,"raw":0.9,"n":357}}
-[144s] 1 Up corrección 0.004 66
-[144s] latest.json 959 KB NBA 6 games/54 props · NFL 15/226 · soccer 56
-[145s] candidatos guardados 3484
-[145s] grade 2027-01-01 ok
-[146s] bot.json ok
-[146s] done
+[136s] Soccer ok
+[136s] gates SOC|up1, SOC|1x2, NBA|game|sp, SOC|tt|O, SOC|pshot, SOC|dc1h, NBA|AST|over, NBA|REB|over, NFL|prop cambios: 
+[136s] calibración {"_n":6036,"NBA|prop|over":0.033,"NBA|prop|under":0.012,"NBA|game":0.015,"NFL|prop|over":-0.005,"NFL|prop|under":-0.013,"NFL|game":0.009,"SOC|soc":-0.042,"SOC|1x2":-0.008,"SOC|dc":0.018,"SOC|dc1h":-0.039,"SOC|tot":0.014,"SOC|tt":0.024,"SOC|psot":-0.063,"SOC|pshot":-0.08,"SOC|btts":0.006,"SOC|tc":-0.028,"SOC|hc":-0.016,"SOC|cor":-0.012,"SOC|pgoal":-0.025}
+[137s] peso de la casa aprendido {"NBA":{"w":0.74,"raw":0.8,"n":1209},"NFL":{"w":0.72,"raw":0.9,"n":357}}
+[137s] 1 Up corrección 0.004 66
+[137s] latest.json 969 KB NBA 6 games/59 props · NFL 15/224 · soccer 56
+[137s] candidatos guardados 3459
+[138s] grade 2027-01-01 ok
+[139s] bot.json ok
+[139s] done
